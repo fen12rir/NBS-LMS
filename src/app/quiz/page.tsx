@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { LmsHeader } from "@/components/layout/lms-header";
+import { saveBestQuizScore } from "@/lib/progress-store";
 import {
   Mail,
   ChevronRight,
@@ -15,12 +16,57 @@ import {
 
 export default function InteractiveQuizPage() {
   const [step, setStep] = useState<number>(1);
-  const [selectedFlags, setSelectedFlags] = useState<string[]>(["loose-slot"]);
+  const [selectedFlags, setSelectedFlags] = useState<string[]>([]);
   const [emailChoice, setEmailChoice] = useState<"safe" | "phish" | null>(null);
   const [scenarioChoice, setScenarioChoice] = useState<string | null>(null);
+  const [malwareSymptoms, setMalwareSymptoms] = useState<string[]>([]);
+  const [actorChoice, setActorChoice] = useState<string | null>(null);
+  const [countermeasureChoice, setCountermeasureChoice] = useState<string | null>(null);
+  const [submittedSteps, setSubmittedSteps] = useState<number[]>([]);
+  const [finalScore, setFinalScore] = useState<number | null>(null);
+  const [bestScore, setBestScore] = useState<number | null>(null);
+
+  const isSubmitted = submittedSteps.includes(step);
+  const canSubmit =
+    (step === 1 && selectedFlags.length === 3) ||
+    (step === 2 && emailChoice !== null) ||
+    (step === 3 && scenarioChoice !== null) ||
+    (step === 4 && malwareSymptoms.length === 3) ||
+    (step === 5 && actorChoice !== null && countermeasureChoice !== null);
+
+  const submitAnswer = () => {
+    if (canSubmit && !isSubmitted) {
+      if (step === 5) {
+        const points =
+          selectedFlags.filter((id) =>
+            ["loose-slot", "cvv-note", "phone-keypad"].includes(id)
+          ).length +
+          Number(emailChoice === "phish") +
+          Number(scenarioChoice === "report") +
+          malwareSymptoms.filter((id) =>
+            ["sluggish", "crashes", "popups"].includes(id)
+          ).length +
+          Number(actorChoice === "cybercriminal") +
+          Number(countermeasureChoice === "ddos");
+        const percentage = points * 10;
+        const progress = saveBestQuizScore("cybersecurity-awareness", percentage);
+        setFinalScore(percentage);
+        setBestScore(
+          progress.bestQuizScoreByCourse["cybersecurity-awareness"] ?? percentage
+        );
+      }
+      setSubmittedSteps((prev) => [...prev, step]);
+    }
+  };
 
   const toggleFlag = (id: string) => {
     setSelectedFlags((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleMalwareSymptom = (id: string) => {
+    setMalwareSymptoms((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
@@ -34,22 +80,27 @@ export default function InteractiveQuizPage() {
         <div className="nbs-paper-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="nbs-slide-pill">
-              INTERACTIVE QUIZ • CHALLENGE {step} OF 3
+              INTERACTIVE QUIZ • CHALLENGE {step} OF 5
             </span>
             <h1 className="font-heading font-black text-lg sm:text-xl text-slate-950 mt-1">
               {step === 1
                 ? "Spot the POS Counter Risks"
                 : step === 2
                 ? "Inspect This Suspicious Email"
-                : "Cashier Incident Response"}
+                : step === 3
+                ? "Cashier Incident Response"
+                : step === 4
+                ? "Workstation Malware Symptom Check"
+                : "Threat Actor & Countermeasure Match"}
             </h1>
           </div>
 
           <div className="flex items-center space-x-2">
-            {[1, 2, 3].map((num) => (
+            {[1, 2, 3, 4, 5].map((num) => (
               <button
                 key={num}
                 type="button"
+                disabled={num > 1 && !submittedSteps.includes(num - 1) && num > step}
                 onClick={() => setStep(num)}
                 className={`px-3 py-1.5 font-mono text-xs font-bold border border-slate-900 cursor-pointer transition-all ${
                   step === num
@@ -72,7 +123,7 @@ export default function InteractiveQuizPage() {
                   Select the 3 security problems on this cashier counter:
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  Click any item below to flag it and reveal why it is safe or dangerous.
+                  Click exactly 3 items to flag them, then submit your answer.
                 </p>
               </div>
 
@@ -120,12 +171,17 @@ export default function InteractiveQuizPage() {
                     <button
                       key={item.id}
                       type="button"
+                      disabled={isSubmitted}
                       onClick={() => toggleFlag(item.id)}
                       className={`p-4 text-left border-2 transition-all cursor-pointer flex flex-col justify-between ${
-                        picked
+                        isSubmitted
                           ? item.isProblem
-                            ? "bg-[#FFF1F2] border-[#E4002B] shadow-[3px_3px_0px_0px_#E4002B]"
-                            : "bg-amber-50 border-amber-600"
+                            ? "bg-emerald-50 border-emerald-700"
+                            : picked
+                            ? "bg-[#FFF1F2] border-[#E4002B]"
+                            : "bg-[#FAF8F5] border-slate-900"
+                          : picked
+                          ? "bg-stone-100 border-slate-950 shadow-[3px_3px_0px_0px_#111827]"
                           : "bg-[#FAF8F5] border-slate-900 hover:bg-white"
                       }`}
                     >
@@ -151,7 +207,7 @@ export default function InteractiveQuizPage() {
                         </p>
                       </div>
 
-                      {picked && (
+                      {isSubmitted && (item.isProblem || picked) && (
                         <div className="mt-3 pt-2 border-t border-red-200 text-xs font-medium text-slate-900">
                           {item.explanation}
                         </div>
@@ -198,10 +254,13 @@ export default function InteractiveQuizPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   type="button"
+                  disabled={isSubmitted}
                   onClick={() => setEmailChoice("phish")}
                   className={`p-4 border-2 text-left cursor-pointer transition-all ${
-                    emailChoice === "phish"
+                    isSubmitted
                       ? "bg-emerald-50 border-emerald-700 shadow-[3px_3px_0px_0px_#047857]"
+                      : emailChoice === "phish"
+                      ? "bg-stone-100 border-slate-950 shadow-[3px_3px_0px_0px_#111827]"
                       : "bg-white border-slate-900 hover:bg-[#FAF8F5]"
                   }`}
                 >
@@ -216,10 +275,15 @@ export default function InteractiveQuizPage() {
 
                 <button
                   type="button"
+                  disabled={isSubmitted}
                   onClick={() => setEmailChoice("safe")}
                   className={`p-4 border-2 text-left cursor-pointer transition-all ${
-                    emailChoice === "safe"
+                    isSubmitted && emailChoice === "safe"
                       ? "bg-[#FFF1F2] border-[#E4002B] shadow-[3px_3px_0px_0px_#E4002B]"
+                      : isSubmitted
+                      ? "bg-[#FAF8F5] border-slate-900"
+                      : emailChoice === "safe"
+                      ? "bg-stone-100 border-slate-950 shadow-[3px_3px_0px_0px_#111827]"
                       : "bg-white border-slate-900 hover:bg-[#FAF8F5]"
                   }`}
                 >
@@ -233,7 +297,7 @@ export default function InteractiveQuizPage() {
                 </button>
               </div>
 
-              {emailChoice && (
+              {isSubmitted && emailChoice && (
                 <div
                   className={`p-4 border-2 text-xs sm:text-sm font-medium flex items-start space-x-2.5 ${
                     emailChoice === "phish"
@@ -293,19 +357,26 @@ export default function InteractiveQuizPage() {
                     <button
                       key={opt.id}
                       type="button"
+                      disabled={isSubmitted}
                       onClick={() => setScenarioChoice(opt.id)}
                       className={`w-full p-4 border-2 text-left cursor-pointer transition-all ${
-                        picked
+                        isSubmitted
                           ? opt.correct
-                            ? "bg-emerald-50 border-emerald-700 shadow-[3px_3px_0px_0px_#047857]"
-                            : "bg-[#FFF1F2] border-[#E4002B] shadow-[3px_3px_0px_0px_#E4002B]"
+                            ? "bg-emerald-50 border-emerald-700"
+                            : picked
+                            ? "bg-[#FFF1F2] border-[#E4002B]"
+                            : "bg-[#FAF8F5] border-slate-900"
+                          : picked
+                          ? opt.correct
+                            ? "bg-stone-100 border-slate-950"
+                            : "bg-stone-100 border-slate-950"
                           : "bg-[#FAF8F5] border-slate-900 hover:bg-white"
                       }`}
                     >
                       <div className="font-heading font-extrabold text-sm text-slate-950">
                         {opt.label}
                       </div>
-                      {picked && (
+                      {isSubmitted && (
                         <div className="text-xs text-slate-800 mt-2 pt-2 border-t border-stone-300 font-medium">
                           {opt.note}
                         </div>
@@ -314,6 +385,239 @@ export default function InteractiveQuizPage() {
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-5">
+              <div>
+                <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-950">
+                  A workstation is behaving unusually. Select the 3 malware warning signs:
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Use the warning signs from Slides 37–38.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[
+                  {
+                    id: "sluggish",
+                    title: "Sluggish System Performance",
+                    desc: "There is noticeable lag when launching apps or doing routine tasks.",
+                    correct: true,
+                  },
+                  {
+                    id: "crashes",
+                    title: "Frequent Unexpected Crashes",
+                    desc: "The system crashes or displays blue screen errors without warning.",
+                    correct: true,
+                  },
+                  {
+                    id: "popups",
+                    title: "Unusual Pop-Ups or Ads",
+                    desc: "Misleading offers and suspicious links appear unexpectedly.",
+                    correct: true,
+                  },
+                  {
+                    id: "updated",
+                    title: "Security Software Is Up to Date",
+                    desc: "The antivirus is active and recent updates were installed.",
+                    correct: false,
+                  },
+                ].map((item) => {
+                  const picked = malwareSymptoms.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      disabled={isSubmitted}
+                      onClick={() => toggleMalwareSymptom(item.id)}
+                      className={`p-4 text-left border-2 transition-all cursor-pointer ${
+                        isSubmitted
+                          ? item.correct
+                            ? "bg-emerald-50 border-emerald-700"
+                            : picked
+                            ? "bg-[#FFF1F2] border-[#E4002B]"
+                            : "bg-[#FAF8F5] border-slate-900"
+                          : picked
+                          ? "bg-stone-100 border-slate-950 shadow-[3px_3px_0px_0px_#111827]"
+                          : "bg-[#FAF8F5] border-slate-900 hover:bg-white"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="font-heading font-extrabold text-sm text-slate-950">
+                          {item.title}
+                        </div>
+                        <span className="font-mono text-[10px] font-bold text-slate-500">
+                          {picked ? "SELECTED" : "SELECT"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 mt-1">{item.desc}</p>
+                      {isSubmitted && (item.correct || picked) && (
+                        <div className="mt-3 pt-2 border-t border-stone-300 text-xs font-medium">
+                          {item.correct
+                            ? "Correct malware warning sign (Slides 37–38)."
+                            : "Incorrect. Active, updated security software is a protective sign, not evidence of malware."}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {step === 5 && (
+            <div className="space-y-5">
+              <div>
+                <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-950">
+                  Match each threat and risk to the correct description or countermeasure.
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Complete both matches using Chapters 6 and 7, Slides 24–32.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <div className="font-mono text-[10px] font-bold uppercase text-slate-600">
+                  Match 1 • Threat Actor
+                </div>
+                <p className="text-xs text-slate-600">
+                  Match the description that best describes a cybercriminal group.
+                </p>
+                {[
+                  {
+                    id: "cybercriminal",
+                    label: "Organized group seeking profit through ransomware and phishing",
+                    correct: true,
+                    note: "Correct (Slide 24). Organized cybercriminals operate like businesses and are driven by financial gain.",
+                  },
+                  {
+                    id: "nation-state",
+                    label: "Highly trained government-linked group seeking secrets or political advantage",
+                    correct: false,
+                    note: "That description matches a nation-state actor (Slide 25), not a profit-focused cybercriminal group.",
+                  },
+                  {
+                    id: "insider",
+                    label: "Current or former employee who misuses legitimate access",
+                    correct: false,
+                    note: "That description matches an insider threat (Slide 27), not a cybercriminal group.",
+                  },
+                ].map((opt) => {
+                  const picked = actorChoice === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={isSubmitted}
+                      onClick={() => setActorChoice(opt.id)}
+                      className={`w-full p-3 border-2 text-left cursor-pointer transition-all ${
+                        isSubmitted
+                          ? opt.correct
+                            ? "bg-emerald-50 border-emerald-700"
+                            : picked
+                            ? "bg-[#FFF1F2] border-[#E4002B]"
+                            : "bg-[#FAF8F5] border-slate-900"
+                          : picked
+                          ? "bg-stone-100 border-slate-950"
+                          : "bg-[#FAF8F5] border-slate-900 hover:bg-white"
+                      }`}
+                    >
+                      <div className="font-heading font-extrabold text-sm text-slate-950">
+                        {opt.label}
+                      </div>
+                      {isSubmitted && (
+                        <div className="text-xs text-slate-800 mt-2 pt-2 border-t border-stone-300">
+                          {opt.note}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-3">
+                <div className="font-mono text-[10px] font-bold uppercase text-slate-600">
+                  Match 2 • Attack & Countermeasure
+                </div>
+                <p className="text-xs text-slate-600">
+                  Match the DDoS attack to its defense.
+                </p>
+                {[
+                  {
+                    id: "ddos",
+                    label: "DDoS attack → traffic filtering, machine learning tools, and load balancers",
+                    correct: true,
+                    note: "Correct (Slide 30). These controls help defend against traffic that overwhelms a service.",
+                  },
+                  {
+                    id: "ransomware",
+                    label: "Ransomware → regular offsite backups and system patching",
+                    correct: false,
+                    note: "This is a real countermeasure pairing (Slide 32), but it does not match the DDoS scenario requested.",
+                  },
+                  {
+                    id: "cryptojacking",
+                    label: "Cryptojacking → paying a ransom to recover encrypted files",
+                    correct: false,
+                    note: "Incorrect. Cryptojacking secretly mines cryptocurrency using device resources (Slide 31); ransom payment is not a defense.",
+                  },
+                ].map((opt) => {
+                  const picked = countermeasureChoice === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={isSubmitted}
+                      onClick={() => setCountermeasureChoice(opt.id)}
+                      className={`w-full p-3 border-2 text-left cursor-pointer transition-all ${
+                        isSubmitted
+                          ? opt.correct
+                            ? "bg-emerald-50 border-emerald-700"
+                            : picked
+                            ? "bg-[#FFF1F2] border-[#E4002B]"
+                            : "bg-[#FAF8F5] border-slate-900"
+                          : picked
+                          ? "bg-stone-100 border-slate-950"
+                          : "bg-[#FAF8F5] border-slate-900 hover:bg-white"
+                      }`}
+                    >
+                      <div className="font-heading font-extrabold text-sm text-slate-950">
+                        {opt.label}
+                      </div>
+                      {isSubmitted && (
+                        <div className="text-xs text-slate-800 mt-2 pt-2 border-t border-stone-300">
+                          {opt.note}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {step === 5 && isSubmitted && finalScore !== null && (
+            <div className="p-5 border-2 border-emerald-700 bg-emerald-50 text-emerald-950">
+              <div className="font-mono text-xs font-bold uppercase">
+                Final Quiz Score
+              </div>
+              <div className="font-heading font-black text-3xl mt-1">
+                {finalScore}%
+              </div>
+              <p className="text-sm mt-1">
+                You earned {finalScore / 10} of 10 points.
+                {bestScore !== null && (
+                  <> Your highest score is {bestScore}%.</>
+                )}
+              </p>
+              {bestScore !== null && bestScore < 80 && (
+                <p className="text-sm font-bold mt-2">
+                  Score at least 80% to unlock the certificate.
+                </p>
+              )}
             </div>
           )}
 
@@ -329,16 +633,25 @@ export default function InteractiveQuizPage() {
               <span>Previous</span>
             </button>
 
-            {step < 3 ? (
+            {!isSubmitted ? (
               <button
                 type="button"
-                onClick={() => setStep((s) => Math.min(3, s + 1))}
+                onClick={submitAnswer}
+                disabled={!canSubmit}
+                className="px-5 py-2.5 text-xs font-heading font-bold bg-[#E4002B] hover:bg-[#C10024] text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Submit Answer
+              </button>
+            ) : step < 5 ? (
+              <button
+                type="button"
+                onClick={() => setStep((s) => Math.min(5, s + 1))}
                 className="px-5 py-2.5 text-xs font-heading font-bold bg-[#E4002B] hover:bg-[#C10024] text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center space-x-1.5 cursor-pointer"
               >
                 <span>Next Challenge</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
-            ) : (
+            ) : bestScore !== null && bestScore >= 80 ? (
               <Link
                 href="/certificate"
                 className="px-5 py-2.5 text-xs font-heading font-bold bg-emerald-700 text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center space-x-1.5"
@@ -346,6 +659,10 @@ export default function InteractiveQuizPage() {
                 <Award className="w-4 h-4" />
                 <span>View E-Certificate</span>
               </Link>
+            ) : (
+              <span className="text-xs font-heading font-bold text-slate-600">
+                Certificate requires 80%
+              </span>
             )}
           </div>
         </div>

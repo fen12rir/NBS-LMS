@@ -1,18 +1,27 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import { LmsHeader, getSessionUser } from "@/components/layout/lms-header";
 import { StationeryHeaderPattern } from "@/components/brand/stationery-pattern";
+import { getLmsProgress } from "@/lib/progress-store";
 import { QRCodeSVG } from "qrcode.react";
 import { Download } from "lucide-react";
+import Link from "next/link";
 
 export default function CertificatePage() {
   const certificateId = "NBS-CYBER-2027-2438-0089";
   const certRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [hasPassingScore, setHasPassingScore] = useState<boolean | null>(null);
   const user = getSessionUser();
+
+  useEffect(() => {
+    const bestScore =
+      getLmsProgress().bestQuizScoreByCourse["cybersecurity-awareness"] ?? 0;
+    setHasPassingScore(bestScore >= 80);
+  }, []);
 
   const handleDownloadPdf = async () => {
     if (!certRef.current) return;
@@ -42,6 +51,46 @@ export default function CertificatePage() {
       setIsDownloading(false);
     }
   };
+
+  if (hasPassingScore === null) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+        <LmsHeader />
+        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 py-8">
+          <div className="nbs-paper-card p-6 text-sm text-slate-600">
+            Checking quiz eligibility...
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!hasPassingScore) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+        <LmsHeader />
+        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 py-8">
+          <div className="nbs-paper-card p-6 space-y-4">
+            <div>
+              <span className="nbs-slide-pill">CERTIFICATE LOCKED</span>
+              <h1 className="font-heading font-black text-xl text-slate-950 mt-2">
+                An 80% quiz score is required
+              </h1>
+              <p className="text-sm text-slate-600 mt-1">
+                Complete the quiz with a score of 80% or higher to access your certificate.
+              </p>
+            </div>
+            <Link
+              href="/quiz"
+              className="inline-flex px-4 py-2.5 bg-[#E4002B] hover:bg-[#C10024] text-white font-heading font-bold text-xs uppercase border border-slate-950 shadow-[2px_2px_0px_0px_#111827]"
+            >
+              Take the Quiz
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">

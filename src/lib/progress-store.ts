@@ -91,3 +91,34 @@ export function markChapterCompleted(
   }
   return nextState;
 }
+
+export function saveBestQuizScore(
+  courseSlug: string,
+  scorePercentage: number
+): LmsUserProgress {
+  if (
+    !Number.isFinite(scorePercentage) ||
+    scorePercentage < 0 ||
+    scorePercentage > 100
+  ) {
+    throw new RangeError("Quiz score must be a percentage between 0 and 100.");
+  }
+
+  const current = getLmsProgress();
+  const nextState: LmsUserProgress = {
+    ...current,
+    bestQuizScoreByCourse: {
+      ...current.bestQuizScoreByCourse,
+      [courseSlug]: Math.max(
+        current.bestQuizScoreByCourse[courseSlug] || 0,
+        scorePercentage
+      ),
+    },
+  };
+
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    window.dispatchEvent(new Event("nbs_lms_progress_updated"));
+  }
+  return nextState;
+}

@@ -48,6 +48,9 @@ export default function CourseCatalogDashboard() {
 
   const selectedCourse =
     selectedTabIdx !== null ? LMS_COURSES[selectedTabIdx] : null;
+  const bestQuizScore = selectedCourse
+    ? progress.bestQuizScoreByCourse[selectedCourse.slug] || 0
+    : 0;
   const activeHeroCourse = selectedCourse ?? LMS_COURSES[0];
   const heroCompletedIds =
     progress.completedChaptersByCourse[activeHeroCourse.slug] || [];
@@ -495,13 +498,24 @@ export default function CourseCatalogDashboard() {
                           Download your verified PDF certificate with QR code once you score 80% or higher.
                         </p>
                       </div>
-                      <Link
-                        href="/certificate"
-                        className="px-4 py-2 bg-white hover:bg-stone-100 text-slate-950 font-heading font-bold text-xs uppercase border-2 border-slate-900 shadow-[2px_2px_0px_0px_#111827] shrink-0 whitespace-nowrap flex items-center space-x-1.5"
-                      >
-                        <Award className="w-4 h-4 text-[#E4002B]" />
-                        <span>Certificate</span>
-                      </Link>
+                      {bestQuizScore >= 80 ? (
+                        <Link
+                          href="/certificate"
+                          className="px-4 py-2 bg-white hover:bg-stone-100 text-slate-950 font-heading font-bold text-xs uppercase border-2 border-slate-900 shadow-[2px_2px_0px_0px_#111827] shrink-0 whitespace-nowrap flex items-center space-x-1.5"
+                        >
+                          <Award className="w-4 h-4 text-[#E4002B]" />
+                          <span>Certificate</span>
+                        </Link>
+                      ) : (
+                        <Link
+                          href="/quiz"
+                          className="px-4 py-2 bg-stone-100 text-slate-700 font-heading font-bold text-xs uppercase border-2 border-slate-900 shrink-0 whitespace-nowrap"
+                        >
+                          {bestQuizScore > 0
+                            ? `Quiz: ${bestQuizScore}%`
+                            : "Quiz Required"}
+                        </Link>
+                      )}
                     </div>
                   </div>
                 )}
