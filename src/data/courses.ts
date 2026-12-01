@@ -80,6 +80,17 @@ export interface InteractiveStationSummary {
   description: string;
 }
 
+export interface WorkplaceRoleCard {
+  badge: string;
+  title: string;
+  detail: string;
+}
+
+export interface CourseWorkplaceGuide {
+  branch: WorkplaceRoleCard[];
+  hq: WorkplaceRoleCard[];
+}
+
 export interface LmsCourse {
   slug: string;
   code: string;
@@ -95,6 +106,7 @@ export interface LmsCourse {
   objectives: { title: string; detail: string }[];
   chapters: CourseChapter[];
   assessmentStations: InteractiveStationSummary[];
+  workplaceGuide: CourseWorkplaceGuide;
 }
 
 export const LMS_COURSES: LmsCourse[] = [
@@ -623,6 +635,48 @@ export const LMS_COURSES: LmsCourse[] = [
           "Respond to an unknown USB drive and a lagging POS register without violating the Golden Rule (do not reboot or unplug cables).",
       },
     ],
+    workplaceGuide: {
+      branch: [
+        {
+          badge: "01 • PAYMENT COUNTERS",
+          title: "PCI DSS & Clean Counter Rules",
+          detail:
+            "Never write customer card numbers or CVV codes on sticky notes, keep personal phones off the counter, and verify POS terminal serial numbers every morning.",
+        },
+        {
+          badge: "02 • CARD READERS",
+          title: "Spotting Skimmers & Fake Technicians",
+          detail:
+            "Detect loose card slots, broken tamper seals, unknown USB flash drives, and unverified visitors claiming to be bank or IT technicians.",
+        },
+        {
+          badge: "03 • GOLDEN RULE",
+          title: "Hands-Off Escalation to Branch Manager",
+          detail:
+            "Never reboot or unplug a suspicious register yourself. Stop transactions on that terminal and report immediately to your Branch Manager under our Zero Blame policy.",
+        },
+      ],
+      hq: [
+        {
+          badge: "01 • ACCOUNT PROTECTION",
+          title: "Unique Passwords & MFA",
+          detail:
+            "Protect ERP, inventory, and HR databases using separate complex passwords and Multi-Factor Authentication (OTP) on every corporate system.",
+        },
+        {
+          badge: "02 • EMAIL & BROWSER SAFETY",
+          title: "Phishing Guard & HTTPS Verification",
+          detail:
+            "Inspect sender domains, avoid unknown email attachments, and verify that websites use encrypted HTTPS:// instead of HTTP:// before logging in.",
+        },
+        {
+          badge: "03 • WORKSTATION HEALTH",
+          title: "Spotting the 8 Malware Warning Signs",
+          detail:
+            "Recognize unexpected pop-ups, disabled antivirus software, new browser toolbars, and abnormal idle network traffic, and escalate directly to IT Helpdesk via Viber or Email.",
+        },
+      ],
+    },
   },
   {
     slug: "data-privacy-npc",
@@ -637,9 +691,121 @@ export const LMS_COURSES: LmsCourse[] = [
     totalSlides: 28,
     badgeCode: "DPA-2027",
     targetRoles: ["All Store & HQ Personnel"],
-    objectives: [],
-    chapters: [],
+    objectives: [
+      {
+        title: "RA 10173 Fundamentals",
+        detail: "Understand customer rights under the Philippine Data Privacy Act of 2012.",
+      },
+      {
+        title: "Laking National Privacy",
+        detail: "Safeguard loyalty member names, mobile numbers, and purchase histories.",
+      },
+      {
+        title: "Secure Disposal",
+        detail: "Shred and dispose of printed customer forms, official receipts, and pickup slips properly.",
+      },
+      {
+        title: "72-Hour Breach Rule",
+        detail: "Report suspected personal data leaks immediately to the NBS Data Protection Officer.",
+      },
+    ],
+    chapters: [
+      {
+        id: "dpa-01",
+        number: "01",
+        part: "Part I: Core Retail & Staff Security",
+        title: "The Philippine Data Privacy Act (RA 10173)",
+        titleTl: "Ang Data Privacy Act ng Pilipinas (RA 10173)",
+        slideRange: "Slides 1-7",
+        durationMinutes: 6,
+        isImplemented: false,
+        summary: "Core principles of transparency, legitimate purpose, and proportionality in retail.",
+        summaryTl: "Mga pangunahing prinsipyo ng Data Privacy Act sa paghawak ng impormasyon ng customer.",
+        sections: [],
+      },
+      {
+        id: "dpa-02",
+        number: "02",
+        part: "Part I: Core Retail & Staff Security",
+        title: "Handling Laking National & Customer Forms",
+        titleTl: "Tamang Pag-iingat sa Laking National at Customer Forms",
+        slideRange: "Slides 8-14",
+        durationMinutes: 6,
+        isImplemented: false,
+        summary: "Collecting, encoding, and storing loyalty registration forms and customer contact slips.",
+        summaryTl: "Tamang pagkolekta at pagtago ng loyalty forms at contact details sa branch.",
+        sections: [],
+      },
+      {
+        id: "dpa-03",
+        number: "03",
+        part: "Part II: Threat Intelligence & Technical Depth",
+        title: "HR Records & Third-Party Vendor Sharing",
+        titleTl: "Seguridad ng HR Records at Supplier Agreements",
+        slideRange: "Slides 15-21",
+        durationMinutes: 6,
+        isImplemented: false,
+        summary: "Rules for sharing employee or customer spreadsheets with couriers and service providers.",
+        summaryTl: "Mga patakaran bago magpadala ng listahan ng customer o empleyado sa third-party.",
+        sections: [],
+      },
+      {
+        id: "dpa-04",
+        number: "04",
+        part: "Part II: Threat Intelligence & Technical Depth",
+        title: "NPC Data Breach Escalation Protocol",
+        titleTl: "Pag-report ng Data Privacy Breach sa DPO",
+        slideRange: "Slides 22-28",
+        durationMinutes: 7,
+        isImplemented: false,
+        summary: "How to escalate lost devices, misdirected emails, or exposed customer records within 72 hours.",
+        summaryTl: "Tamang hakbang kapag may nawalang form o maling naipadala na customer record.",
+        sections: [],
+      },
+    ],
     assessmentStations: [],
+    workplaceGuide: {
+      branch: [
+        {
+          badge: "01 • LOYALTY & CUSTOMER FORMS",
+          title: "Protecting Laking National Applications",
+          detail:
+            "Never leave filled-out customer loyalty forms, raffle stubs, or delivery contact slips exposed on the counter where other shoppers can read or photograph them.",
+        },
+        {
+          badge: "02 • VERBAL PRIVACY",
+          title: "Verifying Customer Identity discreetly",
+          detail:
+            "Do not announce a customer's full mobile number or home address aloud across the cashier lane when looking up their loyalty account or online pickup order.",
+        },
+        {
+          badge: "03 • DOCUMENT DISPOSAL",
+          title: "Locking & Shredding Voided Slips",
+          detail:
+            "Store physical forms in a locked drawer before encoding and never throw intact customer contact sheets or voided receipts into open public trash bins.",
+        },
+      ],
+      hq: [
+        {
+          badge: "01 • FILE & EMAIL HYGIENE",
+          title: "Password-Protecting Exported Reports",
+          detail:
+            "Always encrypt or password-protect Excel spreadsheets containing employee HR records or customer loyalty lists, and double-check email recipients before sending.",
+        },
+        {
+          badge: "02 • VENDOR COMPLIANCE",
+          title: "Data Sharing & NDA Verification",
+          detail:
+            "Ensure a signed Data Sharing Agreement or Non-Disclosure Agreement is on file with Legal/DPO before granting external agencies or couriers access to NBS data.",
+        },
+        {
+          badge: "03 • NPC BREACH TIMELINE",
+          title: "Immediate DPO Notification",
+          detail:
+            "Report any accidental email leak, lost company laptop, or unauthorized database access immediately to the NBS Data Protection Officer to meet the 72-hour NPC rule.",
+        },
+      ],
+    },
   },
   {
     slug: "retail-safety-loss-prevention",
@@ -654,8 +820,120 @@ export const LMS_COURSES: LmsCourse[] = [
     totalSlides: 32,
     badgeCode: "OPS-2027",
     targetRoles: ["Branch Operations", "Cashiers", "Warehouse Staff"],
-    objectives: [],
-    chapters: [],
+    objectives: [
+      {
+        title: "Shrinkage Control",
+        detail: "Prevent inventory loss across sales floors, stockrooms, and receiving bays.",
+      },
+      {
+        title: "EAS & High-Value Items",
+        detail: "Apply security tags and showcase locks for premium pens, calculators, and art sets.",
+      },
+      {
+        title: "Customer Service Deterrence",
+        detail: "Use proactive customer greeting and floor visibility to deter shoplifting safely.",
+      },
+      {
+        title: "Emergency Readiness",
+        detail: "Execute fire, earthquake, and medical emergency evacuation procedures calmly.",
+      },
+    ],
+    chapters: [
+      {
+        id: "ops-01",
+        number: "01",
+        part: "Part I: Core Retail & Staff Security",
+        title: "Understanding Retail Shrinkage & EAS Tags",
+        titleTl: "Pag-iwas sa Inventory Loss at Tamang Paglalagay ng Security Tags",
+        slideRange: "Slides 1-8",
+        durationMinutes: 7,
+        isImplemented: false,
+        summary: "Securing high-value stationery, calculators, and books with EAS hard tags and magnetic locks.",
+        summaryTl: "Tamang pagbabantay at paglalagay ng security tag sa mamahaling paninda.",
+        sections: [],
+      },
+      {
+        id: "ops-02",
+        number: "02",
+        part: "Part I: Core Retail & Staff Security",
+        title: "Proactive Floor Presence & Guard Coordination",
+        titleTl: "Tamang Pagbati sa Customer at Pakikipag-ugnayan sa Store Guard",
+        slideRange: "Slides 9-16",
+        durationMinutes: 8,
+        isImplemented: false,
+        summary: "De-escalating suspicious behavior safely without physical confrontation.",
+        summaryTl: "Ligtas na pag-alerto sa security guard kapag may kahina-hinalang kilos sa tindahan.",
+        sections: [],
+      },
+      {
+        id: "ops-03",
+        number: "03",
+        part: "Part II: Threat Intelligence & Technical Depth",
+        title: "Stockroom Receiving & Supplier Seal Audits",
+        titleTl: "Pag-check ng Delivery Boxes at Stockroom Inventory",
+        slideRange: "Slides 17-24",
+        durationMinutes: 8,
+        isImplemented: false,
+        summary: "Verifying delivery carton counts, seal integrity, and inter-branch stock transfers.",
+        summaryTl: "Pagtiyak na kumpleto at selyado ang bawat delivery box na dumarating sa branch.",
+        sections: [],
+      },
+      {
+        id: "ops-04",
+        number: "04",
+        part: "Part II: Threat Intelligence & Technical Depth",
+        title: "Store Floor Emergency & Evacuation Protocols",
+        titleTl: "SOP sa Sunog, Lindol, at Emergency sa Loob ng Branch",
+        slideRange: "Slides 25-32",
+        durationMinutes: 7,
+        isImplemented: false,
+        summary: "Cash drawer locking, customer evacuation routes, and incident logging during emergencies.",
+        summaryTl: "Pag-lock ng kaha at paggabay sa mga customer palabas sa emergency exit.",
+        sections: [],
+      },
+    ],
     assessmentStations: [],
+    workplaceGuide: {
+      branch: [
+        {
+          badge: "01 • MERCHANDISE PROTECTION",
+          title: "EAS Tagging & Locked Showcases",
+          detail:
+            "Keep display cabinets for fountain pens, scientific calculators, and technical drawing sets locked after every customer viewing, and deactivate EAS tags only after payment clears.",
+        },
+        {
+          badge: "02 • SAFE DETERRENCE",
+          title: "Alerting Security Without Confrontation",
+          detail:
+            "Greet shoppers in blind-spot aisles with attentive customer service. Never chase a suspected shoplifter outside the store; alert the assigned store guard and Branch Manager immediately.",
+        },
+        {
+          badge: "03 • EMERGENCY RESPONSE",
+          title: "Register Lock & Customer Evacuation",
+          detail:
+            "During a fire alarm or earthquake drill, lock your POS drawer immediately and guide customers toward the nearest clear mall or street emergency exit.",
+        },
+      ],
+      hq: [
+        {
+          badge: "01 • INVENTORY RECONCILIATION",
+          title: "Spotting Discrepancies in ERP Logs",
+          detail:
+            "Audit high-shrinkage SKU variances, unusual void patterns, and inter-branch transfer delays across store inventory reports.",
+        },
+        {
+          badge: "02 • VENDOR & LOGISTICS AUDIT",
+          title: "Warehouse Dispatch & Seal Tracking",
+          detail:
+            "Ensure all outbound warehouse cartons carry tamper-evident numbered seals and match manifest quantities before dispatch to branches.",
+        },
+        {
+          badge: "03 • INCIDENT DOCUMENTATION",
+          title: "Centralized Loss & Safety Reporting",
+          detail:
+            "Review branch incident reports within 24 hours and coordinate CCTV retention and insurance documentation with Mall Administration and Legal.",
+        },
+      ],
+    },
   },
 ];

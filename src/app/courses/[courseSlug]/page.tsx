@@ -22,6 +22,7 @@ import {
   Store,
   Info,
   Video,
+  ArrowLeft,
 } from "lucide-react";
 
 function CybersecurityCoursePlayerContent() {
@@ -153,7 +154,17 @@ function CybersecurityCoursePlayerContent() {
         {/* Chapter Sidebar */}
         <aside className="lg:col-span-4 space-y-4">
           <div className="nbs-paper-card p-4 space-y-4">
-            <div className="border-b border-stone-200 pb-3">
+            <div>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-[#E4002B] transition-colors group"
+              >
+                <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+                <span>Back to Courses Dashboard</span>
+              </Link>
+            </div>
+
+            <div className="border-b border-stone-200 pb-3 pt-1">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#E4002B]">
                   Course 01 • {completedIds.length} / 8 Completed
@@ -615,20 +626,41 @@ function CybersecurityCoursePlayerContent() {
               </span>
 
               {selectedChapterIdx < course.chapters.length - 1 ? (
-                <button
-                  type="button"
-                  onClick={handleCompleteAndAdvance}
-                  className="px-5 py-2 text-xs font-heading font-bold bg-[#E4002B] hover:bg-[#C10024] text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center space-x-1 cursor-pointer"
-                >
-                  <span>Complete &amp; Next Chapter</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                currentChapter.isImplemented ? (
+                  <button
+                    type="button"
+                    onClick={handleCompleteAndAdvance}
+                    className="px-5 py-2 text-xs font-heading font-bold bg-[#E4002B] hover:bg-[#C10024] text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center space-x-1 cursor-pointer"
+                  >
+                    <span>
+                      {isChapterDone
+                        ? "Next Chapter"
+                        : "Complete & Next Chapter"}
+                    </span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedChapterIdx((prev) =>
+                        Math.min(course.chapters.length - 1, prev + 1)
+                      )
+                    }
+                    className="px-5 py-2 text-xs font-heading font-bold bg-white hover:bg-stone-100 text-slate-900 border-2 border-slate-900 flex items-center space-x-1 cursor-pointer"
+                  >
+                    <span>Next Chapter</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                )
               ) : (
                 <Link
                   href="/quiz"
-                  onClick={() =>
-                    markChapterCompleted(course.slug, currentChapter.id)
-                  }
+                  onClick={() => {
+                    if (currentChapter.isImplemented) {
+                      markChapterCompleted(course.slug, currentChapter.id);
+                    }
+                  }}
                   className="px-5 py-2 text-xs font-heading font-bold bg-emerald-700 text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center space-x-1"
                 >
                   <span>Start Quiz</span>

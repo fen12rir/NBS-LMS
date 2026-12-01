@@ -1,5 +1,7 @@
 "use client";
 
+import { LMS_COURSES } from "@/data/courses";
+
 export interface LmsUserProgress {
   completedChaptersByCourse: Record<string, string[]>;
   lastActiveChapterByCourse: Record<string, string>;
@@ -18,16 +20,33 @@ const DEFAULT_PROGRESS: LmsUserProgress = {
   bestQuizScoreByCourse: {},
 };
 
+// Completed Chapters Filter
+function sanitizeCompletedChapters(
+  byCourse: Record<string, string[]>
+): Record<string, string[]> {
+  const sanitized: Record<string, string[]> = {};
+  for (const course of LMS_COURSES) {
+    const validIds = new Set(
+      course.chapters.filter((ch) => ch.isImplemented).map((ch) => ch.id)
+    );
+    const saved = byCourse[course.slug] || [];
+    sanitized[course.slug] = saved.filter((id) => validIds.has(id));
+  }
+  return sanitized;
+}
+
 export function getLmsProgress(): LmsUserProgress {
   if (typeof window === "undefined") return DEFAULT_PROGRESS;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<LmsUserProgress>;
+    const sanitizedCompletions = sanitizeCompletedChapters(
+      parsed.completedChaptersByCourse ||
+        DEFAULT_PROGRESS.completedChaptersByCourse
+    );
     return {
-      completedChaptersByCourse:
-        parsed.completedChaptersByCourse ||
-        DEFAULT_PROGRESS.completedChaptersByCourse,
+      completedChaptersByCourse: sanitizedCompletions,
       lastActiveChapterByCourse:
         parsed.lastActiveChapterByCourse ||
         DEFAULT_PROGRESS.lastActiveChapterByCourse,
@@ -44,10 +63,15 @@ export function markChapterCompleted(
   nextChapterId?: string
 ): LmsUserProgress {
   const current = getLmsProgress();
+  const course = LMS_COURSES.find((c) => c.slug === courseSlug);
+  const targetChapter = course?.chapters.find((ch) => ch.id === chapterId);
+
+  // Chapter Completion
   const existing = current.completedChaptersByCourse[courseSlug] || [];
-  const updatedList = existing.includes(chapterId)
-    ? existing
-    : [...existing, chapterId];
+  const updatedList =
+    targetChapter?.isImplemented && !existing.includes(chapterId)
+      ? [...existing, chapterId]
+      : existing;
 
   const nextState: LmsUserProgress = {
     ...current,
