@@ -1,10 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setSessionUser } from "@/components/layout/lms-header";
 import { StationeryHeaderPattern } from "@/components/brand/stationery-pattern";
-import { LogIn, Shield, Building2, Mail, Lock } from "lucide-react";
+import {
+  LogIn,
+  Shield,
+  Building2,
+  Mail,
+  Lock,
+  ArrowLeft,
+} from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -45,6 +53,18 @@ export default function LoginPage() {
           <StationeryHeaderPattern className="h-20 w-full bg-white border-b-2 border-slate-900" />
 
           <div className="p-6 sm:p-8 space-y-5">
+            {/* Back to Landing Page Link */}
+            <div>
+              <Link
+                href="/"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-[#E4002B] transition-colors group"
+              >
+                <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+                <span>Return to Landing Page</span>
+              </Link>
+            </div>
+
+            {/* Header */}
             <div className="flex items-center space-x-3 pb-4 border-b border-stone-200">
               <div className="bg-[#E4002B] text-white px-2.5 py-1 font-heading font-black text-xl tracking-tighter border border-slate-950 shadow-[2px_2px_0px_0px_#111827]">
                 NBS
@@ -59,6 +79,7 @@ export default function LoginPage() {
               </div>
             </div>
 
+            {/* Login Form */}
             <form onSubmit={handleTraineeLogin} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -124,6 +145,17 @@ export default function LoginPage() {
                   <span>Admin Portal</span>
                 </button>
               </div>
+            </div>
+
+            {/* Register Link */}
+            <div className="pt-3 border-t border-stone-200 text-center text-xs text-slate-600">
+              New employee or trainee?{" "}
+              <Link
+                href="/signup"
+                className="font-bold text-[#E4002B] hover:underline"
+              >
+                Register Account Here
+              </Link>
             </div>
           </div>
         </div>
