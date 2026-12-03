@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { LmsHeader } from "@/components/layout/lms-header";
-import { saveBestQuizScore } from "@/lib/progress-store";
+import { getLmsProgress, saveBestQuizScore } from "@/lib/progress-store";
 import {
   Mail,
   ChevronRight,
@@ -25,6 +25,21 @@ export default function InteractiveQuizPage() {
   const [submittedSteps, setSubmittedSteps] = useState<number[]>([]);
   const [finalScore, setFinalScore] = useState<number | null>(null);
   const [bestScore, setBestScore] = useState<number | null>(null);
+  const [isCheckingProgress, setIsCheckingProgress] = useState(true);
+  const [hasPreviousAttempt, setHasPreviousAttempt] = useState(false);
+
+  useEffect(() => {
+    const savedScores = getLmsProgress().bestQuizScoreByCourse;
+    const hasAttempt = Object.prototype.hasOwnProperty.call(
+      savedScores,
+      "cybersecurity-awareness"
+    );
+    setHasPreviousAttempt(hasAttempt);
+    if (hasAttempt) {
+      setBestScore(savedScores["cybersecurity-awareness"]);
+    }
+    setIsCheckingProgress(false);
+  }, []);
 
   const isSubmitted = submittedSteps.includes(step);
   const canSubmit =
@@ -70,6 +85,105 @@ export default function InteractiveQuizPage() {
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
+
+  const retakeQuiz = () => {
+    setStep(1);
+    setSelectedFlags([]);
+    setEmailChoice(null);
+    setScenarioChoice(null);
+    setMalwareSymptoms([]);
+    setActorChoice(null);
+    setCountermeasureChoice(null);
+    setSubmittedSteps([]);
+    setFinalScore(null);
+    setHasPreviousAttempt(false);
+  };
+
+  if (isCheckingProgress) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+        <LmsHeader />
+        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 py-8">
+          <div className="nbs-paper-card p-6 text-sm text-slate-600">
+            Checking quiz history...
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (hasPreviousAttempt && bestScore !== null) {
+    const passed = bestScore >= 80;
+
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+        <LmsHeader />
+        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 py-8">
+          <section className="nbs-paper-card p-6 sm:p-8 space-y-6">
+            <div className="text-center space-y-3">
+              <span className="nbs-slide-pill">QUIZ COMPLETED</span>
+              <div
+                className={`mx-auto w-14 h-14 flex items-center justify-center border-2 ${
+                  passed
+                    ? "bg-emerald-50 border-emerald-700 text-emerald-700"
+                    : "bg-[#FFF1F2] border-[#E4002B] text-[#E4002B]"
+                }`}
+              >
+                {passed ? (
+                  <CheckCircle2 className="w-8 h-8" />
+                ) : (
+                  <XCircle className="w-8 h-8" />
+                )}
+              </div>
+              <h1 className="font-heading font-black text-2xl text-slate-950">
+                {passed ? "Quiz Passed" : "Quiz Not Passed"}
+              </h1>
+              <p className="text-sm text-slate-600">
+                {passed
+                  ? "You’ve met the 80% passing score requirement."
+                  : "You need a score of at least 80% to pass. Retake the quiz when you’re ready."}
+              </p>
+            </div>
+
+            <div className="border-2 border-slate-900 bg-[#FAF8F5] p-5 text-center">
+              <div className="font-mono text-xs font-bold uppercase text-slate-600">
+                Your Highest Score
+              </div>
+              <div
+                className={`font-heading font-black text-5xl mt-1 ${
+                  passed ? "text-emerald-700" : "text-[#E4002B]"
+                }`}
+              >
+                {bestScore}%
+              </div>
+              <div className="font-mono text-xs font-bold uppercase mt-2">
+                {passed ? "PASSED" : "FAILED"} • PASSING SCORE 80%
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row justify-center gap-3">
+              <button
+                type="button"
+                onClick={retakeQuiz}
+                className="px-5 py-3 text-xs font-heading font-bold bg-[#E4002B] hover:bg-[#C10024] text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] cursor-pointer"
+              >
+                Retake the Quiz
+              </button>
+              {passed && (
+                <Link
+                  href="/certificate"
+                  className="px-5 py-3 text-xs font-heading font-bold bg-emerald-700 hover:bg-emerald-800 text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center justify-center space-x-1.5"
+                >
+                  <Award className="w-4 h-4" />
+                  <span>View E-Certificate</span>
+                </Link>
+              )}
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
@@ -164,6 +278,24 @@ export default function InteractiveQuizPage() {
                     isProblem: true,
                     explanation:
                       "Correct. Keep personal phones and cameras away from payment counters (Slides 10 & 34).",
+                  },
+                  {
+                    id: "tamper-seal",
+                    zone: "TERMINAL CHECK",
+                    title: "Tamper Seal Is Intact",
+                    desc: "The security seal is present and shows no signs of damage.",
+                    isProblem: false,
+                    explanation:
+                      "This is a good sign. An intact tamper seal helps show the terminal has not been opened.",
+                  },
+                  {
+                    id: "clean-counter",
+                    zone: "CASHIER AREA",
+                    title: "Counter Is Clear of Customer Card Data",
+                    desc: "No payment card numbers or security codes are written down.",
+                    isProblem: false,
+                    explanation:
+                      "This is safe. Payment card numbers and security codes should not be written down or retained.",
                   },
                 ].map((item) => {
                   const picked = selectedFlags.includes(item.id);
@@ -347,7 +479,7 @@ export default function InteractiveQuizPage() {
                   },
                   {
                     id: "report",
-                    label: "Do not reboot or unplug cables; hand the USB to your Branch Manager and report to IT",
+                    label: "Hand the USB to your Branch Manager and report to IT",
                     correct: true,
                     note: "Correct (Slides 15 & 17): Keep hands off register cables and power, never plug the USB into another device, and report immediately to your Branch Manager.",
                   },
@@ -425,6 +557,20 @@ export default function InteractiveQuizPage() {
                     desc: "The antivirus is active and recent updates were installed.",
                     correct: false,
                   },
+
+                  {
+                    id: "power",
+                    title: "Power Supply Issues",
+                    desc: "The system shuts down unexpectedly or has trouble staying on or turning on.",
+                    correct: false,
+                  },
+                  
+                  {
+                    id: "scheduled-maintenance",
+                    title: "Routine Maintenance Notification",
+                    desc: "A scheduled update reminder appears from the approved IT tool.",
+                    correct: false,
+                  },
                 ].map((item) => {
                   const picked = malwareSymptoms.includes(item.id);
                   return (
@@ -458,7 +604,7 @@ export default function InteractiveQuizPage() {
                         <div className="mt-3 pt-2 border-t border-stone-300 text-xs font-medium">
                           {item.correct
                             ? "Correct malware warning sign (Slides 37–38)."
-                            : "Incorrect. Active, updated security software is a protective sign, not evidence of malware."}
+                            : "Incorrect. This is not one of the malware warning signs listed in Slides 37–38."}
                         </div>
                       )}
                     </button>
@@ -548,19 +694,19 @@ export default function InteractiveQuizPage() {
                 {[
                   {
                     id: "ddos",
-                    label: "DDoS attack → traffic filtering, machine learning tools, and load balancers",
+                    label: "DDoS attack : traffic filtering, machine learning tools, and load balancers",
                     correct: true,
                     note: "Correct (Slide 30). These controls help defend against traffic that overwhelms a service.",
                   },
                   {
                     id: "ransomware",
-                    label: "Ransomware → regular offsite backups and system patching",
+                    label: "Ransomware : regular offsite backups and system patching",
                     correct: false,
                     note: "This is a real countermeasure pairing (Slide 32), but it does not match the DDoS scenario requested.",
                   },
                   {
                     id: "cryptojacking",
-                    label: "Cryptojacking → paying a ransom to recover encrypted files",
+                    label: "Cryptojacking : paying a ransom to recover encrypted files",
                     correct: false,
                     note: "Incorrect. Cryptojacking secretly mines cryptocurrency using device resources (Slide 31); ransom payment is not a defense.",
                   },
@@ -600,11 +746,21 @@ export default function InteractiveQuizPage() {
           )}
 
           {step === 5 && isSubmitted && finalScore !== null && (
-            <div className="p-5 border-2 border-emerald-700 bg-emerald-50 text-emerald-950">
+            <div
+              className={`p-5 border-2 ${
+                finalScore >= 80
+                  ? "border-emerald-700 bg-emerald-50 text-emerald-950"
+                  : "border-amber-700 bg-amber-50 text-amber-950"
+              }`}
+            >
               <div className="font-mono text-xs font-bold uppercase">
                 Final Quiz Score
               </div>
-              <div className="font-heading font-black text-3xl mt-1">
+              <div
+                className={`font-heading font-black text-3xl mt-1 ${
+                  finalScore < 80 ? "text-[#E4002B]" : ""
+                }`}
+              >
                 {finalScore}%
               </div>
               <p className="text-sm mt-1">
@@ -613,7 +769,7 @@ export default function InteractiveQuizPage() {
                   <> Your highest score is {bestScore}%.</>
                 )}
               </p>
-              {bestScore !== null && bestScore < 80 && (
+              {finalScore < 80 && (
                 <p className="text-sm font-bold mt-2">
                   Score at least 80% to unlock the certificate.
                 </p>
@@ -622,7 +778,7 @@ export default function InteractiveQuizPage() {
           )}
 
           {/* Quiz Navigation */}
-          <div className="pt-4 border-t-2 border-slate-900 flex items-center justify-between">
+          <div className="pt-4 border-t-2 border-slate-900 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               disabled={step === 1}
@@ -651,18 +807,29 @@ export default function InteractiveQuizPage() {
                 <span>Next Challenge</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
-            ) : bestScore !== null && bestScore >= 80 ? (
-              <Link
-                href="/certificate"
-                className="px-5 py-2.5 text-xs font-heading font-bold bg-emerald-700 text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center space-x-1.5"
-              >
-                <Award className="w-4 h-4" />
-                <span>View E-Certificate</span>
-              </Link>
             ) : (
-              <span className="text-xs font-heading font-bold text-slate-600">
-                Certificate requires 80%
-              </span>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={retakeQuiz}
+                  className="px-4 py-2.5 text-xs font-heading font-bold border border-slate-900 bg-white hover:bg-stone-100 cursor-pointer"
+                >
+                  Retake Quiz
+                </button>
+                {bestScore !== null && bestScore >= 80 ? (
+                  <Link
+                    href="/certificate"
+                    className="px-5 py-2.5 text-xs font-heading font-bold bg-emerald-700 text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center space-x-1.5"
+                  >
+                    <Award className="w-4 h-4" />
+                    <span>View E-Certificate</span>
+                  </Link>
+                ) : (
+                  <span className="text-xs font-heading font-bold text-slate-600">
+                    Certificate requires 80%
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </div>
