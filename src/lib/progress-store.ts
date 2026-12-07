@@ -6,6 +6,7 @@ export interface LmsUserProgress {
   completedChaptersByCourse: Record<string, string[]>;
   lastActiveChapterByCourse: Record<string, string>;
   bestQuizScoreByCourse: Record<string, number>;
+  certificateEarnedDateByCourse?: Record<string, string>;
 }
 
 const STORAGE_KEY = "nbs_lms_progress_v1";
@@ -51,6 +52,8 @@ export function getLmsProgress(): LmsUserProgress {
         parsed.lastActiveChapterByCourse ||
         DEFAULT_PROGRESS.lastActiveChapterByCourse,
       bestQuizScoreByCourse: parsed.bestQuizScoreByCourse || {},
+      certificateEarnedDateByCourse:
+        parsed.certificateEarnedDateByCourse || {},
     };
   } catch {
     return DEFAULT_PROGRESS;
@@ -105,6 +108,14 @@ export function saveBestQuizScore(
   }
 
   const current = getLmsProgress();
+  const course = LMS_COURSES.find((item) => item.slug === courseSlug);
+  const earnedDates = current.certificateEarnedDateByCourse || {};
+  const localDate = new Date();
+  const localDateKey = new Date(
+    localDate.getTime() - localDate.getTimezoneOffset() * 60_000
+  )
+    .toISOString()
+    .slice(0, 10);
   const nextState: LmsUserProgress = {
     ...current,
     bestQuizScoreByCourse: {
@@ -114,6 +125,12 @@ export function saveBestQuizScore(
         scorePercentage
       ),
     },
+    certificateEarnedDateByCourse:
+      course &&
+      scorePercentage >= course.passingScore &&
+      !earnedDates[courseSlug]
+        ? { ...earnedDates, [courseSlug]: localDateKey }
+        : earnedDates,
   };
 
   if (typeof window !== "undefined") {
