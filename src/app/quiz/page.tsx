@@ -3,7 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { LmsHeader } from "@/components/layout/lms-header";
-import { getLmsProgress, saveBestQuizScore } from "@/lib/progress-store";
+import {
+  getLmsProgress,
+  QuizAttempt,
+  recordQuizAttempt,
+} from "@/lib/progress-store";
 import {
   Mail,
   ChevronRight,
@@ -13,6 +17,61 @@ import {
   CheckCircle2,
   XCircle,
 } from "lucide-react";
+
+function RecentAttempts({ attempts }: { attempts: QuizAttempt[] }) {
+  const recentAttempts = attempts.slice(-5).reverse();
+
+  return (
+    <section className="nbs-paper-card p-4 sm:p-5 space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-heading font-black text-sm text-slate-950">
+          Recent Attempts
+        </h2>
+        <span className="text-[10px] font-mono font-bold uppercase text-slate-500">
+          {attempts.length} total
+        </span>
+      </div>
+      {recentAttempts.length === 0 ? (
+        <p className="text-xs text-slate-600">No quiz attempts recorded yet.</p>
+      ) : (
+        <ol className="divide-y divide-stone-300">
+          {recentAttempts.map((attempt) => (
+            <li
+              key={attempt.attemptNumber}
+              className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-slate-900">
+                  Attempt {attempt.attemptNumber}
+                </div>
+                <time
+                  dateTime={attempt.timestamp}
+                  className="text-[10px] text-slate-500"
+                >
+                  {new Date(attempt.timestamp).toLocaleString()}
+                </time>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="font-mono text-xs font-bold text-slate-900">
+                  {attempt.score}%
+                </span>
+                <span
+                  className={`px-1.5 py-0.5 border text-[9px] font-mono font-bold uppercase ${
+                    attempt.passed
+                      ? "border-emerald-700 bg-emerald-50 text-emerald-800"
+                      : "border-[#E4002B] bg-[#FFF1F2] text-[#8B0000]"
+                  }`}
+                >
+                  {attempt.passed ? "Passed" : "Failed"}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
 
 export default function InteractiveQuizPage() {
   const [step, setStep] = useState<number>(1);
@@ -27,9 +86,14 @@ export default function InteractiveQuizPage() {
   const [bestScore, setBestScore] = useState<number | null>(null);
   const [isCheckingProgress, setIsCheckingProgress] = useState(true);
   const [hasPreviousAttempt, setHasPreviousAttempt] = useState(false);
+  const [quizAttempts, setQuizAttempts] = useState<QuizAttempt[]>([]);
 
   useEffect(() => {
-    const savedScores = getLmsProgress().bestQuizScoreByCourse;
+    const progress = getLmsProgress();
+    const savedScores = progress.bestQuizScoreByCourse;
+    setQuizAttempts(
+      progress.quizAttemptsByCourse?.["cybersecurity-awareness"] || []
+    );
     const hasAttempt = Object.prototype.hasOwnProperty.call(
       savedScores,
       "cybersecurity-awareness"
@@ -64,7 +128,13 @@ export default function InteractiveQuizPage() {
           Number(actorChoice === "cybercriminal") +
           Number(countermeasureChoice === "ddos");
         const percentage = points * 10;
-        const progress = saveBestQuizScore("cybersecurity-awareness", percentage);
+        const progress = recordQuizAttempt(
+          "cybersecurity-awareness",
+          percentage
+        );
+        setQuizAttempts(
+          progress.quizAttemptsByCourse?.["cybersecurity-awareness"] || []
+        );
         setFinalScore(percentage);
         setBestScore(
           progress.bestQuizScoreByCourse["cybersecurity-awareness"] ?? percentage
@@ -114,11 +184,15 @@ export default function InteractiveQuizPage() {
 
   if (hasPreviousAttempt && bestScore !== null) {
     const passed = bestScore >= 80;
+    const completedCount = getLmsProgress().completedChaptersByCourse[
+      "cybersecurity-awareness"
+    ]?.length ?? 0;
+    const chaptersComplete = completedCount >= 8;
 
     return (
       <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
         <LmsHeader />
-        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 py-8">
+        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 py-8 space-y-5">
           <section className="nbs-paper-card p-6 sm:p-8 space-y-6">
             <div className="text-center space-y-3">
               <span className="nbs-slide-pill">QUIZ COMPLETED</span>
@@ -169,7 +243,7 @@ export default function InteractiveQuizPage() {
               >
                 Retake the Quiz
               </button>
-              {passed && (
+              {passed && chaptersComplete && (
                 <Link
                   href="/certificate"
                   className="px-5 py-3 text-xs font-heading font-bold bg-emerald-700 hover:bg-emerald-800 text-white border border-slate-950 shadow-[2px_2px_0px_0px_#111827] flex items-center justify-center space-x-1.5"
@@ -180,6 +254,7 @@ export default function InteractiveQuizPage() {
               )}
             </div>
           </section>
+          <RecentAttempts attempts={quizAttempts} />
         </main>
       </div>
     );

@@ -4,7 +4,16 @@ import React, { useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import Link from "next/link";
-import { Award, CalendarDays, Download, Eye, Lock, X } from "lucide-react";
+import {
+  Award,
+  CalendarDays,
+  CheckCircle2,
+  Download,
+  Eye,
+  Lock,
+  X,
+  XCircle,
+} from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { StationeryHeaderPattern } from "@/components/brand/stationery-pattern";
 import {
@@ -13,7 +22,11 @@ import {
   LmsSessionUser,
 } from "@/components/layout/lms-header";
 import { LMS_COURSES, LmsCourse } from "@/data/courses";
-import { getLmsProgress } from "@/lib/progress-store";
+import {
+  getLmsProgress,
+  isCourseCertificateEligible,
+  LmsUserProgress,
+} from "@/lib/progress-store";
 
 interface EarnedCertificate {
   course: LmsCourse;
@@ -161,6 +174,7 @@ export default function CertificatePage() {
     useState<EarnedCertificate | null>(null);
   const [isCheckingCertificates, setIsCheckingCertificates] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [progress, setProgress] = useState<LmsUserProgress | null>(null);
   const certificateRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -169,8 +183,7 @@ export default function CertificatePage() {
     const earnedCertificates = LMS_COURSES.filter(
       (course) =>
         course.status === "active" &&
-        (progress.bestQuizScoreByCourse[course.slug] ?? 0) >=
-          course.passingScore
+        isCourseCertificateEligible(progress, course)
     ).map((course) => ({
       course,
       certificateId: getCertificateId(course, currentUser.branchCode),
@@ -178,6 +191,7 @@ export default function CertificatePage() {
     }));
 
     setUser(currentUser);
+    setProgress(progress);
     setCertificates(earnedCertificates);
     setIsCheckingCertificates(false);
   }, []);
@@ -361,6 +375,22 @@ export default function CertificatePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {upcomingCourses.map((course) => {
                 const isAvailable = course.status === "active";
+                const implementedChapterIds = course.chapters
+                  .filter((chapter) => chapter.isImplemented)
+                  .map((chapter) => chapter.id);
+                const completedCount = progress
+                  ? implementedChapterIds.filter((id) =>
+                      (progress.completedChaptersByCourse[course.slug] || []).includes(
+                        id
+                      )
+                    ).length
+                  : 0;
+                const quizScore =
+                  progress?.bestQuizScoreByCourse[course.slug] ?? 0;
+                const chaptersComplete =
+                  implementedChapterIds.length > 0 &&
+                  completedCount >= implementedChapterIds.length;
+                const quizPassed = quizScore >= course.passingScore;
                 return (
                   <article
                     key={course.slug}
@@ -385,9 +415,33 @@ export default function CertificatePage() {
                     </div>
                     <p className="text-xs text-slate-600">
                       {isAvailable
-                        ? "Pass the course quiz to unlock this certificate."
+                        ? "Complete both requirements to unlock this certificate."
                         : "This course and its certificate will be available soon."}
                     </p>
+                    {isAvailable && (
+                      <div className="space-y-2 border-t border-stone-300 pt-3">
+                        <div className="flex items-center gap-2 text-xs">
+                          {chaptersComplete ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-[#E4002B] shrink-0" />
+                          )}
+                          <span className={chaptersComplete ? "text-emerald-800" : "text-slate-700"}>
+                            Chapters: {completedCount}/{implementedChapterIds.length} completed
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-xs">
+                          {quizPassed ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-[#E4002B] shrink-0" />
+                          )}
+                          <span className={quizPassed ? "text-emerald-800" : "text-slate-700"}>
+                            Quiz score: {quizScore}% (required: {course.passingScore}%)
+                          </span>
+                        </div>
+                      </div>
+                    )}
                     {isAvailable && (
                       <Link
                         href="/quiz"

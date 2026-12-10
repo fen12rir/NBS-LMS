@@ -5,7 +5,11 @@ import Link from "next/link";
 import { LmsHeader } from "@/components/layout/lms-header";
 import { StationeryHeaderPattern } from "@/components/brand/stationery-pattern";
 import { LMS_COURSES } from "@/data/courses";
-import { getLmsProgress, LmsUserProgress } from "@/lib/progress-store";
+import {
+  getLmsProgress,
+  isCourseCertificateEligible,
+  LmsUserProgress,
+} from "@/lib/progress-store";
 import {
   ShieldCheck,
   Clock,
@@ -69,6 +73,9 @@ export default function CourseCatalogDashboard() {
     : 0;
   const resumeIdx = nextIncompleteIdx === -1 ? 0 : nextIncompleteIdx;
   const resumeChapter = selectedCourse?.chapters[resumeIdx];
+  const certificateEligible =
+    selectedCourse !== null &&
+    isCourseCertificateEligible(progress, selectedCourse);
 
   const TAB_HEIGHT = 84;
   const TAB_GAP = 12;
@@ -495,10 +502,10 @@ export default function CourseCatalogDashboard() {
                           Official NBS E-Certificate
                         </h3>
                         <p className="text-xs text-slate-600">
-                          Download your verified PDF certificate with QR code once you score 80% or higher.
+                          Download your verified PDF certificate with QR code after completing 8/8 chapters and scoring 80% or higher.
                         </p>
                       </div>
-                      {bestQuizScore >= 80 ? (
+                      {certificateEligible ? (
                         <Link
                           href="/certificate"
                           className="px-4 py-2 bg-white hover:bg-stone-100 text-slate-950 font-heading font-bold text-xs uppercase border-2 border-slate-900 shadow-[2px_2px_0px_0px_#111827] shrink-0 whitespace-nowrap flex items-center space-x-1.5"
