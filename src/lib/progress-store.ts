@@ -17,6 +17,49 @@ export interface QuizAttempt {
   passed: boolean;
 }
 
+export interface CertificateRecord {
+  certificateId: string;
+  traineeName: string;
+  branchCode: string;
+  branchName: string;
+  courseSlug: string;
+  courseTitle: string;
+  completionDate?: string;
+  quizScore: number;
+  passingScore: number;
+}
+
+export interface CertificateTrainee {
+  name: string;
+  branchCode: string;
+  branchName: string;
+}
+
+export const DEMO_CERTIFICATE_RECORDS: CertificateRecord[] = [
+  {
+    certificateId: "NBS-CYBER-2027-9001-0089",
+    traineeName: "Alex Demo",
+    branchCode: "9001",
+    branchName: "NBS Demo Branch North",
+    courseSlug: "cybersecurity-awareness",
+    courseTitle: "Cybersecurity Awareness Training",
+    completionDate: "2026-11-18",
+    quizScore: 90,
+    passingScore: 80,
+  },
+  {
+    certificateId: "NBS-CYBER-2027-9002-0089",
+    traineeName: "Jamie Demo",
+    branchCode: "9002",
+    branchName: "NBS Demo Branch South",
+    courseSlug: "cybersecurity-awareness",
+    courseTitle: "Cybersecurity Awareness Training",
+    completionDate: "2026-12-02",
+    quizScore: 100,
+    passingScore: 80,
+  },
+];
+
 const STORAGE_KEY = "nbs_lms_progress_v1";
 
 const DEFAULT_PROGRESS: LmsUserProgress = {
@@ -94,6 +137,47 @@ export function getLmsProgress(): LmsUserProgress {
   } catch {
     return DEFAULT_PROGRESS;
   }
+}
+
+export function getCourseCertificateId(
+  course: (typeof LMS_COURSES)[number],
+  branchCode: string
+): string {
+  if (course.slug === "cybersecurity-awareness") {
+    return `NBS-CYBER-2027-${branchCode}-0089`;
+  }
+  return `NBS-${course.badgeCode}-${branchCode}`;
+}
+
+export async function lookupCertificateRecord(
+  certificateId: string,
+  trainee: CertificateTrainee
+): Promise<CertificateRecord | null> {
+  const demoRecord = DEMO_CERTIFICATE_RECORDS.find(
+    (record) => record.certificateId === certificateId
+  );
+  if (demoRecord) return demoRecord;
+
+  const progress = getLmsProgress();
+  const course = LMS_COURSES.find(
+    (item) =>
+      item.status === "active" &&
+      getCourseCertificateId(item, trainee.branchCode) === certificateId &&
+      isCourseCertificateEligible(progress, item)
+  );
+  if (!course) return null;
+
+  return {
+    certificateId,
+    traineeName: trainee.name,
+    branchCode: trainee.branchCode,
+    branchName: trainee.branchName,
+    courseSlug: course.slug,
+    courseTitle: course.title,
+    completionDate: progress.certificateEarnedDateByCourse?.[course.slug],
+    quizScore: progress.bestQuizScoreByCourse[course.slug],
+    passingScore: course.passingScore,
+  };
 }
 
 export function isCourseCertificateEligible(

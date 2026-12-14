@@ -24,6 +24,7 @@ import {
 import { LMS_COURSES, LmsCourse } from "@/data/courses";
 import {
   getLmsProgress,
+  getCourseCertificateId,
   isCourseCertificateEligible,
   LmsUserProgress,
 } from "@/lib/progress-store";
@@ -32,13 +33,6 @@ interface EarnedCertificate {
   course: LmsCourse;
   certificateId: string;
   completionDate?: string;
-}
-
-function getCertificateId(course: LmsCourse, branchCode: string) {
-  if (course.slug === "cybersecurity-awareness") {
-    return `NBS-CYBER-2027-${branchCode}-0089`;
-  }
-  return `NBS-${course.badgeCode}-${branchCode}`;
 }
 
 function formatCompletionDate(dateKey?: string) {
@@ -55,10 +49,12 @@ function formatCompletionDate(dateKey?: string) {
 function CertificateArtwork({
   certificate,
   user,
+  verificationOrigin,
   compact = false,
 }: {
   certificate: EarnedCertificate;
   user: LmsSessionUser;
+  verificationOrigin: string;
   compact?: boolean;
 }) {
   const completionDate = formatCompletionDate(certificate.completionDate);
@@ -155,7 +151,9 @@ function CertificateArtwork({
               }`}
             >
               <QRCodeSVG
-                value={certificate.certificateId}
+                value={`${verificationOrigin}/verify/${encodeURIComponent(
+                  certificate.certificateId
+                )}`}
                 size={compact ? 36 : 64}
                 level="M"
               />
@@ -175,18 +173,20 @@ export default function CertificatePage() {
   const [isCheckingCertificates, setIsCheckingCertificates] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
   const [progress, setProgress] = useState<LmsUserProgress | null>(null);
+  const [verificationOrigin, setVerificationOrigin] = useState("");
   const certificateRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     const currentUser = getSessionUser();
     const progress = getLmsProgress();
+    setVerificationOrigin(window.location.origin);
     const earnedCertificates = LMS_COURSES.filter(
       (course) =>
         course.status === "active" &&
         isCourseCertificateEligible(progress, course)
     ).map((course) => ({
       course,
-      certificateId: getCertificateId(course, currentUser.branchCode),
+      certificateId: getCourseCertificateId(course, currentUser.branchCode),
       completionDate: progress.certificateEarnedDateByCourse?.[course.slug],
     }));
 
@@ -330,6 +330,7 @@ export default function CertificatePage() {
                     <CertificateArtwork
                       certificate={certificate}
                       user={user}
+                      verificationOrigin={verificationOrigin}
                       compact
                     />
                   </button>
@@ -488,6 +489,7 @@ export default function CertificatePage() {
             <CertificateArtwork
               certificate={selectedCertificate}
               user={user}
+              verificationOrigin={verificationOrigin}
             />
             <div className="flex justify-end">
               <button
