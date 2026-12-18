@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { LmsHeader } from "@/components/layout/lms-header";
 import { StationeryVerticalStrip } from "@/components/brand/stationery-pattern";
 import { LMS_COURSES, StaffTrack } from "@/data/courses";
@@ -25,10 +25,12 @@ import {
   ArrowLeft,
 } from "lucide-react";
 
-function CybersecurityCoursePlayerContent() {
-  const course = LMS_COURSES[0];
+function CoursePlayerContent() {
+  const { courseSlug } = useParams<{ courseSlug: string }>();
+  const course = LMS_COURSES.find((item) => item.slug === courseSlug);
   const searchParams = useSearchParams();
   const chapterQuery = searchParams.get("chapter");
+  const chapterCount = course?.chapters.length ?? 0;
 
   const [selectedChapterIdx, setSelectedChapterIdx] = useState<number>(0);
   const [staffTrack, setStaffTrack] = useState<StaffTrack>("branch_cashier");
@@ -51,17 +53,18 @@ function CybersecurityCoursePlayerContent() {
 
   useEffect(() => {
     setProgress(getLmsProgress());
+    setSelectedChapterIdx(0);
     if (chapterQuery !== null) {
       const parsedIdx = parseInt(chapterQuery, 10);
       if (
         !isNaN(parsedIdx) &&
         parsedIdx >= 0 &&
-        parsedIdx < course.chapters.length
+        parsedIdx < chapterCount
       ) {
         setSelectedChapterIdx(parsedIdx);
       }
     }
-  }, [chapterQuery, course.chapters.length]);
+  }, [chapterQuery, chapterCount, courseSlug]);
 
   useEffect(() => {
     setVideoMissing(false);
@@ -71,7 +74,32 @@ function CybersecurityCoursePlayerContent() {
     }
   }, [selectedChapterIdx, lang]);
 
-  const currentChapter = course.chapters[selectedChapterIdx];
+  if (!course) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+        <LmsHeader />
+        <main className="max-w-4xl w-full mx-auto px-4 sm:px-8 py-8">
+          <section className="nbs-paper-card p-6 space-y-3">
+            <h1 className="font-heading font-black text-xl text-slate-950">
+              Course not found
+            </h1>
+            <Link
+              href="/dashboard"
+              className="inline-flex text-sm font-bold text-[#8B0000] underline"
+            >
+              Return to Courses
+            </Link>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  const activeChapterIdx = Math.min(
+    selectedChapterIdx,
+    course.chapters.length - 1
+  );
+  const currentChapter = course.chapters[activeChapterIdx];
   const completedIds =
     progress.completedChaptersByCourse[course.slug] || [];
   const isChapterDone = completedIds.includes(currentChapter.id);
@@ -107,12 +135,15 @@ function CybersecurityCoursePlayerContent() {
         const sTitle = lang === "tl" ? s.titleTl : s.title;
         const sBody =
           (lang === "tl" ? s.descriptionTl : s.description) ||
-          `${lang === "tl" ? s.whatTextTl : s.whatText}. ${
-            lang === "tl" ? s.howToProtectTextTl : s.howToProtectText
-          }`;
+          [
+            lang === "tl" ? s.whatTextTl : s.whatText,
+            lang === "tl" ? s.howToProtectTextTl : s.howToProtectText,
+          ]
+            .filter(Boolean)
+            .join(". ");
         const sSimple =
           lang === "tl" ? s.simpleExplanationTl : s.simpleExplanation;
-        return `${sTitle}. ${sBody}. ${sSimple}`;
+        return [sTitle, sBody, sSimple].filter(Boolean).join(". ");
       })
       .join(" ");
 
@@ -196,7 +227,7 @@ function CybersecurityCoursePlayerContent() {
 
             <div className="space-y-1.5">
               {course.chapters.map((ch, idx) => {
-                const isSelected = idx === selectedChapterIdx;
+                const isSelected = idx === activeChapterIdx;
                 const isDone = completedIds.includes(ch.id);
                 return (
                   <button
@@ -245,7 +276,7 @@ function CybersecurityCoursePlayerContent() {
               <div className="p-5 sm:p-6 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="nbs-slide-pill">
-                    CHAPTER {currentChapter.number} OF 08 •{" "}
+                    CHAPTER {currentChapter.number} OF {course.chapters.length} •{" "}
                     {currentChapter.slideRange}
                   </span>
 
@@ -434,35 +465,39 @@ function CybersecurityCoursePlayerContent() {
                           )}
 
                           {/* Section Explanation */}
-                          <div className="p-3 bg-white border border-stone-300 space-y-2">
-                            <div className="flex items-start space-x-2 text-xs text-slate-700 leading-relaxed">
-                              <Info className="w-4 h-4 text-[#E4002B] shrink-0 mt-0.5" />
-                              <div>
-                                <strong className="text-slate-900">
-                                  {lang === "tl"
-                                    ? "Sa madaling salita: "
-                                    : "Why this matters: "}
-                                </strong>
-                                {lang === "tl"
-                                  ? sec.simpleExplanationTl
-                                  : sec.simpleExplanation}
-                              </div>
-                            </div>
-
-                            {exampleText && (
-                              <div className="pt-2 border-t border-stone-200 flex items-start space-x-2 text-xs text-slate-700">
-                                <Store className="w-4 h-4 text-slate-700 shrink-0 mt-0.5" />
-                                <div>
-                                  <strong className="text-slate-950">
+                          {(sec.simpleExplanation || exampleText) && (
+                            <div className="p-3 bg-white border border-stone-300 space-y-2">
+                              {sec.simpleExplanation && (
+                                <div className="flex items-start space-x-2 text-xs text-slate-700 leading-relaxed">
+                                  <Info className="w-4 h-4 text-[#E4002B] shrink-0 mt-0.5" />
+                                  <div>
+                                    <strong className="text-slate-900">
+                                      {lang === "tl"
+                                        ? "Sa madaling salita: "
+                                        : "Why this matters: "}
+                                    </strong>
                                     {lang === "tl"
-                                      ? "Halimbawa sa Branch: "
-                                      : "Store Example: "}
-                                  </strong>
-                                  {exampleText}
+                                      ? sec.simpleExplanationTl
+                                      : sec.simpleExplanation}
+                                  </div>
                                 </div>
-                              </div>
-                            )}
-                          </div>
+                              )}
+
+                              {exampleText && (
+                                <div className="pt-2 border-t border-stone-200 flex items-start space-x-2 text-xs text-slate-700">
+                                  <Store className="w-4 h-4 text-slate-700 shrink-0 mt-0.5" />
+                                  <div>
+                                    <strong className="text-slate-950">
+                                      {lang === "tl"
+                                        ? "Halimbawa sa Branch: "
+                                        : "Store Example: "}
+                                    </strong>
+                                    {exampleText}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -612,7 +647,7 @@ function CybersecurityCoursePlayerContent() {
             <div className="p-4 border-t-2 border-slate-900 bg-[#FAF8F5] flex items-center justify-between">
               <button
                 type="button"
-                disabled={selectedChapterIdx === 0}
+                disabled={activeChapterIdx === 0}
                 onClick={() =>
                   setSelectedChapterIdx((prev) => Math.max(0, prev - 1))
                 }
@@ -623,11 +658,11 @@ function CybersecurityCoursePlayerContent() {
               </button>
 
               <span className="text-xs font-mono font-bold text-slate-600">
-                Chapter {currentChapter.number} of 08{" "}
+                Chapter {currentChapter.number} of {course.chapters.length}{" "}
                 {isChapterDone ? "• Completed" : ""}
               </span>
 
-              {selectedChapterIdx < course.chapters.length - 1 ? (
+              {activeChapterIdx < course.chapters.length - 1 ? (
                 currentChapter.isImplemented ? (
                   <button
                     type="button"
@@ -677,14 +712,14 @@ function CybersecurityCoursePlayerContent() {
   );
 }
 
-export default function CybersecurityCoursePlayerPage() {
+export default function CoursePlayerPage() {
   return (
     <Suspense
       fallback={
         <div className="p-8 text-xs font-mono">Loading Lesson Player...</div>
       }
     >
-      <CybersecurityCoursePlayerContent />
+      <CoursePlayerContent />
     </Suspense>
   );
 }

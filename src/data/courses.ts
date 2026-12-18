@@ -1682,129 +1682,527 @@ export const LMS_COURSES: LmsCourse[] = [
     slug: "data-privacy-npc",
     code: "NBS-DPA-102",
     title: "Data Privacy Act & Customer Loyalty Protection",
-    subtitle:
-      "NPC Compliance, Laking National Cardholder Privacy, and Data Breach Notification",
+    subtitle: "",
     category: "Legal & Data Privacy",
-    status: "coming_soon",
-    estimatedMinutes: 25,
+    status: "active",
+    estimatedMinutes: 0,
     passingScore: 80,
-    totalSlides: 28,
+    totalSlides: 0,
     badgeCode: "DPA-2027",
-    targetRoles: ["All Store & HQ Personnel"],
-    objectives: [
-      {
-        title: "RA 10173 Fundamentals",
-        detail: "Understand customer rights under the Philippine Data Privacy Act of 2012.",
-      },
-      {
-        title: "Laking National Privacy",
-        detail: "Safeguard loyalty member names, mobile numbers, and purchase histories.",
-      },
-      {
-        title: "Secure Disposal",
-        detail: "Shred and dispose of printed customer forms, official receipts, and pickup slips properly.",
-      },
-      {
-        title: "72-Hour Breach Rule",
-        detail: "Report suspected personal data leaks immediately to the NBS Data Protection Officer.",
-      },
-    ],
+    targetRoles: [],
+    objectives: [],
     chapters: [
       {
         id: "dpa-01",
         number: "01",
         part: "Part I: Core Retail & Staff Security",
-        title: "The Philippine Data Privacy Act (RA 10173)",
-        titleTl: "Ang Data Privacy Act ng Pilipinas (RA 10173)",
-        slideRange: "Slides 1-7",
-        durationMinutes: 6,
-        isImplemented: false,
-        summary: "Core principles of transparency, legitimate purpose, and proportionality in retail.",
-        summaryTl: "Mga pangunahing prinsipyo ng Data Privacy Act sa paghawak ng impormasyon ng customer.",
-        sections: [],
+        title: "R.A. 10173 and the National Privacy Commission",
+        titleTl: "R.A. 10173 at ang National Privacy Commission",
+        slideRange: "Slides 2-3",
+        durationMinutes: 0,
+        isImplemented: true,
+        summary:
+          "Introduction to the Data Privacy Act of 2012 and the National Privacy Commission.",
+        summaryTl:
+          "Panimula sa Data Privacy Act of 2012 at sa National Privacy Commission.",
+        introParagraph: "",
+        introParagraphTl: "",
+        simpleTakeaway: "",
+        simpleTakeawayTl: "",
+        sections: [
+          {
+            id: "dpa-01-slide-02",
+            badge: "SLIDE 02",
+            title: "WHAT IS R.A. 10173?",
+            titleTl: "ANO ANG R.A. 10173?",
+            description:
+              "This Act shall be known as the “Data Privacy Act of 2012”\n\nIt is the policy of the State to protect the fundamental human right of privacy, of communication while ensuring free flow of information to promote innovation and growth.",
+            descriptionTl:
+              "Ang batas na ito ay tatawaging “Data Privacy Act of 2012.”\n\nPatakaran ng Estado na pangalagaan ang pangunahing karapatang pantao sa privacy at komunikasyon, habang tinitiyak ang malayang daloy ng impormasyon upang itaguyod ang inobasyon at pag-unlad.",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "red",
+          },
+          {
+            id: "dpa-01-slide-03",
+            badge: "SLIDE 03",
+            title: "WHO IS THE NPC?",
+            titleTl: "SINO ANG NPC?",
+            description:
+              "The National Privacy Commission (NPC) in the Philippines plays a crucial role in protecting individuals' privacy and ensuring data protection. It is responsible for administering and implementing the Data Privacy Act of 2012, monitoring compliance with international data protection standards, and educating the public about data privacy rights and responsibilities. The NPC also investigates data privacy violations, imposes penalties, and facilitates alternative dispute resolution.",
+            descriptionTl:
+              "Mahalaga ang papel ng National Privacy Commission (NPC) sa Pilipinas sa pagprotekta sa privacy ng mga indibidwal at pagtiyak sa proteksyon ng datos. Responsable ito sa pangangasiwa at pagpapatupad ng Data Privacy Act of 2012, pagsubaybay sa pagsunod sa mga pandaigdigang pamantayan sa proteksyon ng datos, at pagtuturo sa publiko tungkol sa mga karapatan at responsibilidad kaugnay ng data privacy. Iniimbestigahan din ng NPC ang mga paglabag sa data privacy, nagpapataw ng mga parusa, at nagpapadali ng alternatibong paglutas ng hindi pagkakaunawaan.",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "ink",
+          },
+        ],
+        checkpoint: {
+          badge: "CHAPTER 01 CHECKPOINT • SLIDES 2-3",
+          prompt: "Check Your Understanding of the DPA and the NPC",
+          promptTl: "Subukin ang Iyong Pag-unawa sa DPA at NPC",
+          instruction:
+            "Select all statements supported by Slides 2-3.",
+          instructionTl:
+            "Piliin ang lahat ng pahayag na sinusuportahan ng Slides 2-3.",
+          items: [
+            {
+              id: "dpa-chk-01-act-name",
+              label:
+                "R.A. 10173 is known as the Data Privacy Act of 2012.",
+              labelTl:
+                "Kilala ang R.A. 10173 bilang Data Privacy Act of 2012.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 2). The Act is known as the Data Privacy Act of 2012.",
+              feedbackTl:
+                "Tama (Slide 2). Kilala ang batas bilang Data Privacy Act of 2012.",
+            },
+            {
+              id: "dpa-chk-01-policy",
+              label:
+                "The State protects privacy and communication while ensuring the free flow of information to promote innovation and growth.",
+              labelTl:
+                "Pinangangalagaan ng Estado ang privacy at komunikasyon habang tinitiyak ang malayang daloy ng impormasyon upang itaguyod ang inobasyon at pag-unlad.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 2). This describes the State policy stated in the DPA.",
+              feedbackTl:
+                "Tama (Slide 2). Ito ang patakaran ng Estado na nakasaad sa DPA.",
+            },
+            {
+              id: "dpa-chk-01-npc",
+              label:
+                "The NPC administers and implements the DPA, educates the public, and investigates data privacy violations.",
+              labelTl:
+                "Pinangangasiwaan at ipinapatupad ng NPC ang DPA, tinuturuan ang publiko, at iniimbestigahan ang mga paglabag sa data privacy.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 3). The NPC implements the DPA and performs public education and investigation roles.",
+              feedbackTl:
+                "Tama (Slide 3). Ipinapatupad ng NPC ang DPA, nagtuturo sa publiko, at nagsasagawa ng mga imbestigasyon.",
+            },
+            {
+              id: "dpa-chk-01-misinformation",
+              label:
+                "The DPA's policy is to stop the free flow of information, even when it supports innovation and growth.",
+              labelTl:
+                "Layunin ng DPA na pigilan ang malayang daloy ng impormasyon, kahit nakatutulong ito sa inobasyon at pag-unlad.",
+              isCorrect: false,
+              feedback:
+                "Incorrect. Slide 2 says the State protects privacy while ensuring the free flow of information to promote innovation and growth.",
+              feedbackTl:
+                "Mali. Ayon sa Slide 2, pinangangalagaan ng Estado ang privacy habang tinitiyak ang malayang daloy ng impormasyon upang itaguyod ang inobasyon at pag-unlad.",
+            },
+          ],
+        },
       },
       {
         id: "dpa-02",
         number: "02",
         part: "Part I: Core Retail & Staff Security",
-        title: "Handling Laking National & Customer Forms",
-        titleTl: "Tamang Pag-iingat sa Laking National at Customer Forms",
-        slideRange: "Slides 8-14",
-        durationMinutes: 6,
-        isImplemented: false,
-        summary: "Collecting, encoding, and storing loyalty registration forms and customer contact slips.",
-        summaryTl: "Tamang pagkolekta at pagtago ng loyalty forms at contact details sa branch.",
-        sections: [],
+        title: "How NBS Collects and Shares Personal Data",
+        titleTl: "Paano Kinokolekta at Ibinabahagi ng NBS ang Personal na Datos",
+        slideRange: "Slides 4-6",
+        durationMinutes: 0,
+        isImplemented: true,
+        summary:
+          "Ways NBS collects, acquires, or generates personal data and the third parties it shares personal data with.",
+        summaryTl:
+          "Mga paraan ng pagkolekta, pagkuha, o paglikha ng NBS ng personal na datos, at ang mga ikatlong partidong pinagbabahagian nito ng datos.",
+        introParagraph: "",
+        introParagraphTl: "",
+        simpleTakeaway: "",
+        simpleTakeawayTl: "",
+        sections: [
+          {
+            id: "dpa-02-slides-04-05",
+            badge: "SLIDES 04-05",
+            title: "HOW NBS COLLECT, ACQUIRE, OR GENERATE YOUR DATA?",
+            titleTl: "PAANO KINOKOLEKTA, KINUKUHA, O NILILIKHA NG NBS ANG IYONG DATOS?",
+            description:
+              "1. When you fill out:\n- Employee Data (201) sheet;\n- Bank forms;\n- Member’s enrollment sheet and claim forms for HMO and insurance processing;\n- Time and Attendance system;\n- Performance Management System (PMS) forms;\n- Training request form;\n- Attendance sheet;\n- Contact tracing forms;\n- Medical consultation slips; and\n- Doctors maintaining employee medical index.\n\n2. When you enter our offices and/or stores and your movement is captured by surveillance cameras (CCTVs).\n\n3. When you contact us or communicate with us through our websites, email, phone, social media platforms, or other methods of inquiry or communication.\n\n4. When you provide or submit documents in whatever form to NBS, whether directly or through another person, for purposes related to the items mentioned above.",
+            descriptionTl:
+              "1. Kapag pinunan mo ang:\n- Employee Data (201) sheet;\n- Mga bank form;\n- Enrollment sheet ng miyembro at mga claim form para sa HMO at pagproseso ng insurance;\n- Time and Attendance system;\n- Mga form ng Performance Management System (PMS);\n- Training request form;\n- Attendance sheet;\n- Mga contact tracing form;\n- Mga slip para sa konsultasyong medikal; at\n- Mga doktor na nagpapanatili ng talaan ng medikal na impormasyon ng empleyado.\n\n2. Kapag pumapasok ka sa aming mga opisina at/o tindahan at naitatala ng mga CCTV camera ang iyong mga galaw.\n\n3. Kapag nakikipag-ugnayan ka sa amin sa pamamagitan ng aming mga website, email, telepono, social media platform, o iba pang paraan ng pagtatanong o pakikipag-ugnayan.\n\n4. Kapag nagsusumite ka sa NBS ng mga dokumento sa anumang anyo, ikaw man mismo o sa pamamagitan ng ibang tao, para sa mga layuning nabanggit sa itaas.",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "red",
+          },
+          {
+            id: "dpa-02-slide-06",
+            badge: "SLIDE 06",
+            title: "THIRD PARTIES THAT RECEIVE YOUR PERSONAL DATA",
+            titleTl: "MGA IKATLONG PARTIDONG TUMATANGGAP NG IYONG PERSONAL NA DATOS",
+            description:
+              "List of third parties with whom NBS shares your personal data:\n1. PhilCare\n2. Bank of the Philippine Islands\n3. CPI Outsourcing\n4. Social Security System\n5. Philhealth\n6. PAG-IBIG\n7. Department of Labor and Employment\n8. Anvil Publishing, Inc.",
+            descriptionTl:
+              "Listahan ng mga ikatlong partidong pinagbabahagian ng NBS ng iyong personal na datos:\n1. PhilCare\n2. Bank of the Philippine Islands\n3. CPI Outsourcing\n4. Social Security System\n5. PhilHealth\n6. PAG-IBIG\n7. Department of Labor and Employment\n8. Anvil Publishing, Inc.",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "ink",
+          },
+        ],
+        checkpoint: {
+          badge: "CHAPTER 02 CHECKPOINT • SLIDES 4-6",
+          prompt: "Identify How NBS Collects and Shares Personal Data",
+          promptTl: "Tukuyin Kung Paano Kinokolekta at Ibinabahagi ng NBS ang Personal na Datos",
+          instruction:
+            "Select all collection methods and third-party disclosures described in Slides 4-6.",
+          instructionTl:
+            "Piliin ang lahat ng paraan ng pagkolekta at pagbabahagi ng datos sa mga ikatlong partido na inilalarawan sa Slides 4-6.",
+          items: [
+            {
+              id: "dpa-chk-02-forms",
+              label:
+                "Employee 201 sheets, bank forms, HMO enrollment and claims forms, and attendance records are examples of how data is collected or generated.",
+              labelTl:
+                "Mga halimbawa ng pagkolekta o paglikha ng datos ang Employee 201 sheets, bank forms, mga enrollment at claim form para sa HMO, at mga talaan ng attendance.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slides 4-5). NBS collects or generates data through employee, bank, HMO, attendance, and other listed forms and systems.",
+              feedbackTl:
+                "Tama (Slides 4-5). Nangongolekta o lumilikha ang NBS ng datos sa pamamagitan ng mga form at sistemang pang-empleyado, bangko, HMO, attendance, at iba pang nakalista.",
+            },
+            {
+              id: "dpa-chk-02-cctv",
+              label:
+                "CCTV cameras may capture a person's movement when they enter NBS offices or stores.",
+              labelTl:
+                "Maaaring maitala ng CCTV camera ang mga galaw ng isang tao kapag pumasok siya sa mga opisina o tindahan ng NBS.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slides 4-5). Surveillance cameras are listed as a way NBS generates data.",
+              feedbackTl:
+                "Tama (Slides 4-5). Nakalista ang mga surveillance camera bilang paraan ng paglikha ng datos ng NBS.",
+            },
+            {
+              id: "dpa-chk-02-communications",
+              label:
+                "Contact through websites, email, phone, social media, or other inquiry methods is included.",
+              labelTl:
+                "Kabilang dito ang pakikipag-ugnayan sa pamamagitan ng websites, email, telepono, social media, o iba pang paraan ng pagtatanong.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slides 4-5). The slides include these communication and inquiry channels.",
+              feedbackTl:
+                "Tama (Slides 4-5). Kabilang sa mga slide ang mga paraang ito ng komunikasyon at pagtatanong.",
+            },
+            {
+              id: "dpa-chk-02-third-parties",
+              label:
+                "PhilCare, the Bank of the Philippine Islands, SSS, PhilHealth, and other listed organizations are among the third parties NBS shares data with.",
+              labelTl:
+                "Kabilang sa mga ikatlong partidong pinagbabahagian ng datos ng NBS ang PhilCare, Bank of the Philippine Islands, SSS, PhilHealth, at iba pang nakalistang organisasyon.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 6). These organizations appear on the slide's third-party list.",
+              feedbackTl:
+                "Tama (Slide 6). Nasa listahan ng mga ikatlong partido sa slide ang mga organisasyong ito.",
+            },
+            {
+              id: "dpa-chk-02-paper-only",
+              label:
+                "NBS only collects data through paper forms; CCTV and digital communications are not included.",
+              labelTl:
+                "Sa pamamagitan lamang ng mga papel na form nangongolekta ng datos ang NBS; hindi kabilang ang CCTV at digital na komunikasyon.",
+              isCorrect: false,
+              feedback:
+                "Incorrect. Slides 4-5 also include CCTV, websites, email, phone, social media, and other communication methods.",
+              feedbackTl:
+                "Mali. Kabilang din sa Slides 4-5 ang CCTV, websites, email, telepono, social media, at iba pang paraan ng komunikasyon.",
+            },
+          ],
+        },
       },
       {
         id: "dpa-03",
         number: "03",
         part: "Part II: Threat Intelligence & Technical Depth",
-        title: "HR Records & Third-Party Vendor Sharing",
-        titleTl: "Seguridad ng HR Records at Supplier Agreements",
-        slideRange: "Slides 15-21",
-        durationMinutes: 6,
-        isImplemented: false,
-        summary: "Rules for sharing employee or customer spreadsheets with couriers and service providers.",
-        summaryTl: "Mga patakaran bago magpadala ng listahan ng customer o empleyado sa third-party.",
-        sections: [],
+        title: "Understanding DPA Roles and Personal Information",
+        titleTl: "Pag-unawa sa mga Tungkulin sa ilalim ng DPA at sa Personal na Impormasyon",
+        slideRange: "Slides 7-8",
+        durationMinutes: 0,
+        isImplemented: true,
+        summary:
+          "The key actors under the DPA and the definition of personal information.",
+        summaryTl:
+          "Ang mahahalagang aktor sa ilalim ng DPA at ang kahulugan ng personal na impormasyon.",
+        introParagraph: "",
+        introParagraphTl: "",
+        simpleTakeaway: "",
+        simpleTakeawayTl: "",
+        sections: [
+          {
+            id: "dpa-03-slide-07",
+            badge: "SLIDE 07",
+            title: "KEY DPA ACTORS",
+            titleTl: "MGA PANGUNAHING AKTOR SA ILALIM NG DPA",
+            description:
+              "1. National Privacy Commission (NPC) - independent body mandated to implement the DPA.\n2. Data Subject - an individual whose personal data is processed.\n3. Personal Information Controller (PIC) - a natural or juridical person, or any other body who controls the processing of personal data.\n4. Personal Information Processor (PIP) - a natural or juridical person, or any other body to whom a PIC may outsource or instruct the processing of personal data.",
+            descriptionTl:
+              "1. National Privacy Commission (NPC) - isang independiyenteng ahensiyang inatasang magpatupad ng DPA.\n2. Data Subject - isang indibidwal na pinoproseso ang personal na datos.\n3. Personal Information Controller (PIC) - isang natural o juridikal na tao, o anumang ibang entidad na kumokontrol sa pagproseso ng personal na datos.\n4. Personal Information Processor (PIP) - isang natural o juridikal na tao, o anumang ibang entidad na maaaring utusan ng PIC o pagkatiwalaan nito ng pagproseso ng personal na datos.",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "red",
+          },
+          {
+            id: "dpa-03-slide-08",
+            badge: "SLIDE 08",
+            title: "WHAT IS PERSONAL INFORMATION (PI)?",
+            titleTl: "ANO ANG PERSONAL NA IMPORMASYON (PI)?",
+            description:
+              "PI refers to any information from which the identity of an individual is apparent or can be reasonably and directly ascertained, or when put together with other information would directly and certainly identify an individual.",
+            descriptionTl:
+              "Ang PI ay tumutukoy sa anumang impormasyong malinaw na nagpapakilala sa isang indibidwal o makatuwiran at direktang makapagpapatunay ng kanyang pagkakakilanlan, o impormasyong kapag pinagsama sa iba pang datos ay direktang at tiyak na makapagpapakilala sa indibidwal.",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "ink",
+          },
+        ],
+        checkpoint: {
+          badge: "CHAPTER 03 CHECKPOINT • SLIDES 7-8",
+          prompt: "Match the DPA Actors and Personal Information Definitions",
+          promptTl: "Unawain ang mga Aktor sa DPA at ang Kahulugan ng Personal na Impormasyon",
+          instruction:
+            "Select all statements that correctly describe the actors or personal information.",
+          instructionTl:
+            "Piliin ang lahat ng pahayag na wastong naglalarawan sa mga aktor o sa personal na impormasyon.",
+          items: [
+            {
+              id: "dpa-chk-03-npc",
+              label:
+                "The NPC is an independent body mandated to implement the DPA.",
+              labelTl:
+                "Ang NPC ay isang independiyenteng ahensiyang inatasang magpatupad ng DPA.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 7). The NPC is described as an independent body mandated to implement the DPA.",
+              feedbackTl:
+                "Tama (Slide 7). Inilalarawan ang NPC bilang isang independiyenteng ahensiyang inatasang magpatupad ng DPA.",
+            },
+            {
+              id: "dpa-chk-03-subject",
+              label:
+                "A data subject is an individual whose personal data is processed.",
+              labelTl:
+                "Ang data subject ay isang indibidwal na pinoproseso ang personal na datos.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 7). This is the slide's definition of a data subject.",
+              feedbackTl:
+                "Tama (Slide 7). Ito ang kahulugan ng data subject na nasa slide.",
+            },
+            {
+              id: "dpa-chk-03-pic",
+              label:
+                "A PIC controls the processing of personal data.",
+              labelTl:
+                "Kinokontrol ng PIC ang pagproseso ng personal na datos.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 7). A PIC is the person or body that controls processing.",
+              feedbackTl:
+                "Tama (Slide 7). Ang PIC ang tao o entidad na kumokontrol sa pagproseso.",
+            },
+            {
+              id: "dpa-chk-03-pip",
+              label:
+                "A PIP may be instructed by a PIC or receive outsourced processing work from a PIC.",
+              labelTl:
+                "Maaaring utusan ng PIC ang PIP o ipagkatiwala rito ang pagproseso ng datos.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 7). A PIC may outsource or instruct a PIP to process personal data.",
+              feedbackTl:
+                "Tama (Slide 7). Maaaring ipagkatiwala o iutos ng PIC sa PIP ang pagproseso ng personal na datos.",
+            },
+            {
+              id: "dpa-chk-03-pi",
+              label:
+                "Personal information can identify an individual directly or when combined with other information.",
+              labelTl:
+                "Maaaring direktang makapagpakilala sa isang indibidwal ang personal na impormasyon, o makapagpakilala kapag pinagsama sa iba pang impormasyon.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 8). PI includes information that directly identifies someone or identifies them when combined with other information.",
+              feedbackTl:
+                "Tama (Slide 8). Kabilang sa PI ang impormasyong direktang nagpapakilala sa isang tao o nagpapakilala sa kanya kapag pinagsama sa iba pang impormasyon.",
+            },
+            {
+              id: "dpa-chk-03-misidentify",
+              label:
+                "A data subject is the organization that decides how personal data is processed.",
+              labelTl:
+                "Ang data subject ay ang organisasyong nagpapasya kung paano ipoproseso ang personal na datos.",
+              isCorrect: false,
+              feedback:
+                "Incorrect. Slide 7 defines a data subject as an individual whose personal data is processed; a PIC controls processing.",
+              feedbackTl:
+                "Mali. Ayon sa Slide 7, ang data subject ay indibidwal na pinoproseso ang personal na datos; ang PIC ang kumokontrol sa pagproseso.",
+            },
+          ],
+        },
       },
       {
         id: "dpa-04",
         number: "04",
         part: "Part II: Threat Intelligence & Technical Depth",
-        title: "NPC Data Breach Escalation Protocol",
-        titleTl: "Pag-report ng Data Privacy Breach sa DPO",
-        slideRange: "Slides 22-28",
-        durationMinutes: 7,
-        isImplemented: false,
-        summary: "How to escalate lost devices, misdirected emails, or exposed customer records within 72 hours.",
-        summaryTl: "Tamang hakbang kapag may nawalang form o maling naipadala na customer record.",
-        sections: [],
+        title: "DPA Obligations and Sensitive Data Processing Rules",
+        titleTl: "Mga Obligasyon sa ilalim ng DPA at mga Patakaran sa Pagproseso ng Sensitibong Datos",
+        slideRange: "Slides 10-13",
+        durationMinutes: 0,
+        isImplemented: true,
+        summary:
+          "PIC/PIP obligations, sensitive personal information, lawful processing criteria, and DPA exemptions.",
+        summaryTl:
+          "Mga obligasyon ng PIC/PIP, sensitibong personal na impormasyon, pamantayan sa legal na pagproseso, at mga eksemsyon sa DPA.",
+        introParagraph: "",
+        introParagraphTl: "",
+        simpleTakeaway: "",
+        simpleTakeawayTl: "",
+        sections: [
+          {
+            id: "dpa-04-slide-10",
+            badge: "SLIDE 10",
+            title: "WHAT ARE A PIC OR PIP’S PRIMARY OBLIGATIONS?",
+            titleTl: "ANO ANG MGA PANGUNAHING OBLIGASYON NG PIC O PIP?",
+            description:
+              "1. Adhere to data privacy principles\n- Transparency\n- Legitimate purpose\n- Proportionality\n\n2. Uphold data subject rights\n- Information - Erasure or blocking\n- Access - To object\n- Data Portability - To file a complaint\n- Rectification - To damages\n\n3. Implement security measures\n- Organizational\n- Physical\n- Technical",
+            descriptionTl:
+              "1. Sumunod sa mga prinsipyo ng data privacy\n- Transparency (pagiging malinaw)\n- Lehitimong layunin\n- Proporsyonalidad\n\n2. Pangalagaan ang mga karapatan ng data subject\n- Karapatang malaman - pagbura o pagharang\n- Access - karapatang tumutol\n- Data Portability - karapatang magsampa ng reklamo\n- Rectification - karapatang humingi ng danyos\n\n3. Magpatupad ng mga hakbang sa seguridad\n- Pang-organisasyon\n- Pisikal\n- Teknikal",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "red",
+          },
+          {
+            id: "dpa-04-slide-11",
+            badge: "SLIDE 11",
+            title: "WHAT IS SENSITIVE PERSONAL INFORMATION (SPI)?",
+            titleTl: "ANO ANG SENSITIBONG PERSONAL NA IMPORMASYON (SPI)?",
+            description:
+              "SPI refers to info about an individual’s:\n• Race\n• Ethnic origin\n• Marital status\n• Age\n• Color\n• Religious, philosophical or political affiliations\n• Health, education, genetic or sexual life\n• Proceeding for any offense committed or alleged to have been committed by an individual\n• Government-issued IDs\n• Those established by an executive order or an act of Congress to be kept classified",
+            descriptionTl:
+              "Tumutukoy ang SPI sa impormasyon tungkol sa isang indibidwal, kabilang ang:\n• Lahi\n• Pinagmulan batay sa etnisidad\n• Katayuang sibil\n• Edad\n• Kulay\n• Relihiyoso, pilosopikal, o politikal na kinaaaniban\n• Kalusugan, edukasyon, henetiko, o seksuwal na buhay\n• Mga paglilitis para sa anumang paglabag na nagawa o ipinaparatang na nagawa ng isang indibidwal\n• Mga ID na inisyu ng pamahalaan\n• Mga impormasyong itinakda ng isang executive order o batas ng Kongreso na dapat panatilihing kumpidensyal",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "ink",
+          },
+          {
+            id: "dpa-04-slide-12",
+            badge: "SLIDE 12",
+            title: "CRITERIA FOR LAWFUL PROCESSING OF SPI",
+            titleTl: "MGA PAMANTAYAN PARA SA LEGAL NA PAGPROSESO NG SPI",
+            description:
+              "1. Consent\n2. Contract with the individual\n3. Vital interests/Life & health\n4. Legal obligation\n5. National emergency / public order & safety, as prescribed by law\n6. Constitutional or statutory mandate of a public authority\n7. Legitimate interests of the PIC or third parties",
+            descriptionTl:
+              "1. Pahintulot\n2. Kontrata sa indibidwal\n3. Mahahalagang interes/Buhay at kalusugan\n4. Legal na obligasyon\n5. Pambansang emergency / kaayusan at kaligtasan ng publiko, ayon sa itinakda ng batas\n6. Mandatong konstitusyonal o itinakda ng batas para sa isang pampublikong awtoridad\n7. Lehitimong interes ng PIC o mga ikatlong partido",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "red",
+          },
+          {
+            id: "dpa-04-slide-13",
+            badge: "SLIDE 13",
+            title: "EXEMPTIONS",
+            titleTl: "MGA EKSEMSYON",
+            description:
+              "Applies not to the PIC/PIP but only to personal data relating to:\n• Matters of public concern\n• Journalistic, artistic or literary purposes\n• Research purposes, intended for a public benefit\n• Performance of law enforcement or regulatory functions of public authority (e.g. Secrecy of Bank Deposits Act, Foreign Currency Deposit Act, CISA)\n• Compliance of BSP-regulated banks & financial institutions with the CISA, AMLA & other applicable laws\n• Residents of foreign jurisdictions with applicable data privacy laws\n\nExemptions are only allowed to the minimum extent needed to achieve purpose, with consideration to requirements of other regulations.",
+            descriptionTl:
+              "Hindi ito nalalapat sa PIC/PIP, kundi sa personal na datos lamang na may kaugnayan sa:\n• Mga usaping pampubliko\n• Pamamahayag, sining, o panitikan\n• Pananaliksik na nilalayong magbigay ng pampublikong benepisyo\n• Pagsasagawa ng mga tungkulin ng pampublikong awtoridad sa pagpapatupad ng batas o regulasyon (hal. Secrecy of Bank Deposits Act, Foreign Currency Deposit Act, CISA)\n• Pagsunod ng mga bangko at institusyong pampinansyal na pinangangasiwaan ng BSP sa CISA, AMLA, at iba pang naaangkop na batas\n• Mga residente ng mga hurisdiksyon sa ibang bansa na may naaangkop na batas sa data privacy\n\nPinapayagan lamang ang mga eksemsyon sa pinakamababang lawak na kailangan upang makamit ang layunin, habang isinasaalang-alang ang mga kinakailangan ng iba pang regulasyon.",
+            simpleExplanation: "",
+            simpleExplanationTl: "",
+            accentColor: "ink",
+          },
+        ],
+        checkpoint: {
+          badge: "CHAPTER 04 CHECKPOINT • SLIDES 10-13",
+          prompt: "Review PIC/PIP Obligations and SPI Processing Rules",
+          promptTl: "Suriin ang mga Obligasyon ng PIC/PIP at mga Patakaran sa Pagproseso ng SPI",
+          instruction:
+            "Select all statements that match the obligations, processing criteria, and exemptions in Slides 10-13.",
+          instructionTl:
+            "Piliin ang lahat ng pahayag na tumutugma sa mga obligasyon, pamantayan sa pagproseso, at eksemsyon sa Slides 10-13.",
+          items: [
+            {
+              id: "dpa-chk-04-obligations",
+              label:
+                "PICs and PIPs must follow transparency, legitimate purpose, and proportionality; uphold data subject rights; and implement organizational, physical, and technical security measures.",
+              labelTl:
+                "Dapat sundin ng mga PIC at PIP ang transparency, lehitimong layunin, at proporsyonalidad; pangalagaan ang mga karapatan ng data subject; at magpatupad ng pang-organisasyon, pisikal, at teknikal na mga hakbang sa seguridad.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 10). These are the three primary obligation areas listed for a PIC or PIP.",
+              feedbackTl:
+                "Tama (Slide 10). Ito ang tatlong pangunahing larangan ng obligasyon ng PIC o PIP.",
+            },
+            {
+              id: "dpa-chk-04-spi",
+              label:
+                "SPI may include an individual's race, ethnic origin, health information, or government-issued IDs.",
+              labelTl:
+                "Maaaring kabilang sa SPI ang lahi, pinagmulan batay sa etnisidad, impormasyong pangkalusugan, o mga ID na inisyu ng pamahalaan ng isang indibidwal.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 11). These are among the examples of SPI listed in the slide.",
+              feedbackTl:
+                "Tama (Slide 11). Kabilang ang mga ito sa mga halimbawang SPI na nakalista sa slide.",
+            },
+            {
+              id: "dpa-chk-04-consent-only",
+              label:
+                "Consent is the only criterion that permits lawful processing of SPI.",
+              labelTl:
+                "Pahintulot lamang ang pamantayang nagpapahintulot sa legal na pagproseso ng SPI.",
+              isCorrect: false,
+              feedback:
+                "Incorrect (Slide 12). The slide lists seven criteria, including contract, vital interests, legal obligation, and others.",
+              feedbackTl:
+                "Mali (Slide 12). Pitong pamantayan ang nakalista sa slide, kabilang ang kontrata, mahahalagang interes, legal na obligasyon, at iba pa.",
+            },
+            {
+              id: "dpa-chk-04-criteria",
+              label:
+                "The criteria include contract, vital interests, legal obligation, certain public emergencies, a public authority mandate, and legitimate interests.",
+              labelTl:
+                "Kabilang sa mga pamantayan ang kontrata, mahahalagang interes, legal na obligasyon, ilang pambansang emergency, mandato ng pampublikong awtoridad, at mga lehitimong interes.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 12). These are among the listed criteria for lawful SPI processing.",
+              feedbackTl:
+                "Tama (Slide 12). Kabilang ang mga ito sa mga pamantayan para sa legal na pagproseso ng SPI.",
+            },
+            {
+              id: "dpa-chk-04-unlimited",
+              label:
+                "DPA exemptions apply to all PIC/PIP data and remove all limits on processing.",
+              labelTl:
+                "Nalalapat ang mga eksemsyon sa DPA sa lahat ng datos ng PIC/PIP at inaalis ng mga ito ang lahat ng limitasyon sa pagproseso.",
+              isCorrect: false,
+              feedback:
+                "Incorrect (Slide 13). The exemptions are limited to specified personal data and only to the minimum extent needed for the purpose.",
+              feedbackTl:
+                "Mali (Slide 13). Limitado ang mga eksemsyon sa partikular na personal na datos at sa pinakamababang lawak na kailangan para sa layunin.",
+            },
+            {
+              id: "dpa-chk-04-exemptions",
+              label:
+                "Exemptions apply only to specified categories of personal data and only to the minimum extent needed, considering other regulations.",
+              labelTl:
+                "Nalalapat lamang ang mga eksemsyon sa mga tinukoy na kategorya ng personal na datos at sa pinakamababang lawak na kailangan, habang isinasaalang-alang ang iba pang regulasyon.",
+              isCorrect: true,
+              feedback:
+                "Correct (Slide 13). Exemptions are limited in scope and extent and must consider other regulatory requirements.",
+              feedbackTl:
+                "Tama (Slide 13). May hangganan ang saklaw at lawak ng mga eksemsyon at dapat isaalang-alang ang mga kinakailangan ng iba pang regulasyon.",
+            },
+          ],
+        },
       },
     ],
     assessmentStations: [],
     workplaceGuide: {
-      branch: [
-        {
-          badge: "01 • LOYALTY & CUSTOMER FORMS",
-          title: "Protecting Laking National Applications",
-          detail:
-            "Never leave filled-out customer loyalty forms, raffle stubs, or delivery contact slips exposed on the counter where other shoppers can read or photograph them.",
-        },
-        {
-          badge: "02 • VERBAL PRIVACY",
-          title: "Verifying Customer Identity discreetly",
-          detail:
-            "Do not announce a customer's full mobile number or home address aloud across the cashier lane when looking up their loyalty account or online pickup order.",
-        },
-        {
-          badge: "03 • DOCUMENT DISPOSAL",
-          title: "Locking & Shredding Voided Slips",
-          detail:
-            "Store physical forms in a locked drawer before encoding and never throw intact customer contact sheets or voided receipts into open public trash bins.",
-        },
-      ],
-      hq: [
-        {
-          badge: "01 • FILE & EMAIL HYGIENE",
-          title: "Password-Protecting Exported Reports",
-          detail:
-            "Always encrypt or password-protect Excel spreadsheets containing employee HR records or customer loyalty lists, and double-check email recipients before sending.",
-        },
-        {
-          badge: "02 • VENDOR COMPLIANCE",
-          title: "Data Sharing & NDA Verification",
-          detail:
-            "Ensure a signed Data Sharing Agreement or Non-Disclosure Agreement is on file with Legal/DPO before granting external agencies or couriers access to NBS data.",
-        },
-        {
-          badge: "03 • NPC BREACH TIMELINE",
-          title: "Immediate DPO Notification",
-          detail:
-            "Report any accidental email leak, lost company laptop, or unauthorized database access immediately to the NBS Data Protection Officer to meet the 72-hour NPC rule.",
-        },
-      ],
+      branch: [],
+      hq: [],
     },
   },
   {
